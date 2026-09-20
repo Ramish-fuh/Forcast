@@ -1,0 +1,114 @@
+---
+title: "Assignment 1 - Part B Code and Results"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Run the completed H02b analysis
+
+The updated December 31, 2022 dependent variable and all original explanatory
+variables are created in `H02b_crossSection.R`. No data are read or rebuilt a
+second time in this document.
+
+```{r run-h02b, include=FALSE}
+source("../Data and Script 2/H02b_crossSection.R")
+```
+
+# Model 1
+
+```{r model-1}
+summary(eq01)
+```
+
+# Model 5
+
+```{r model-5}
+summary(eq05)
+```
+
+# Death-rate map
+
+```{r map-labels, include=FALSE}
+state_labels <- data.frame(
+  long = state.center$x,
+  lat = state.center$y,
+  label = state.abb
+) %>%
+  filter(!label %in% c("AK", "HI"))
+```
+
+```{r death-rate-map, fig.width=11, fig.height=7}
+ggplot(mapdata, aes(long, lat, group = group)) +
+  geom_polygon(aes(fill = deathpa), colour = rgb(1, 1, 1, 0.2)) +
+  coord_quickmap() +
+  scale_fill_brewer(
+    palette = "RdBu",
+    direction = -1,
+    name = "Deaths per 1M\n(deciles)"
+  ) +
+  state_layer +
+  geom_text(
+    data = state_labels,
+    aes(long, lat, label = label),
+    inherit.aes = FALSE,
+    size = 3,
+    fontface = "bold"
+  ) +
+  labs(title = "County COVID-19 Death Rate through December 31, 2022") +
+  scale_y_continuous(name = "") +
+  scale_x_continuous(name = "")
+```
+
+# Case-rate map
+
+```{r case-rate-map, fig.width=11, fig.height=7}
+ggplot(mapdata, aes(long, lat, group = group)) +
+  geom_polygon(aes(fill = casepa), colour = rgb(1, 1, 1, 0.2)) +
+  coord_quickmap() +
+  scale_fill_brewer(
+    palette = "RdBu",
+    direction = -1,
+    name = "Cases (%)\n(deciles)"
+  ) +
+  state_layer +
+  geom_text(
+    data = state_labels,
+    aes(long, lat, label = label),
+    inherit.aes = FALSE,
+    size = 3,
+    fontface = "bold"
+  ) +
+  labs(title = "County COVID-19 Case Rate through January 23, 2021") +
+  scale_y_continuous(name = "") +
+  scale_x_continuous(name = "")
+```
+
+# Case-fatality-rate map
+
+```{r case-fatality-rate-map, fig.width=11, fig.height=7}
+ggplot(mapdata, aes(long, lat, group = group)) +
+  geom_polygon(aes(fill = cfra), colour = rgb(1, 1, 1, 0.2)) +
+  coord_quickmap() +
+  scale_fill_brewer(
+    palette = "RdBu",
+    direction = -1,
+    name = "Case-fatality\nmeasure (deciles)"
+  ) +
+  state_layer +
+  geom_text(
+    data = state_labels,
+    aes(long, lat, label = label),
+    inherit.aes = FALSE,
+    size = 3,
+    fontface = "bold"
+  ) +
+  labs(title = "County COVID-19 Case-Fatality Measure") +
+  scale_y_continuous(name = "") +
+  scale_x_continuous(name = "")
+```

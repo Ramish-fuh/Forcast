@@ -1,0 +1,157 @@
+MODEL 1
+
+Call:
+lm(formula = deathp ~ a85a + a7584 + a6574 + a5564 + a2034 + 
+    pdensity + pop + aindian + black + latino + asian + sparent + 
+    mincome + poverty + chci + lcp + ur + disable + hi_pub + 
+    demv + hosp + vcrime + commute_p + wfh + computer + p_nursehome + 
+    p_liquor + drinking + prematured + lowbirthw, data = model_data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3995.4  -635.7   -39.0   612.1  7183.6 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  9.194e+03  1.036e+03   8.878  < 2e-16 ***
+a85a         1.802e+02  4.121e+01   4.372 1.28e-05 ***
+a7584        1.967e+02  3.246e+01   6.061 1.54e-09 ***
+a6574       -7.326e+01  2.740e+01  -2.674 0.007544 ** 
+a5564        3.011e+01  2.683e+01   1.122 0.261885    
+a2034       -2.575e+01  1.457e+01  -1.767 0.077307 .  
+pdensity     2.978e-02  2.559e-02   1.164 0.244526    
+pop         -1.060e-07  7.802e-05  -0.001 0.998916    
+aindian      3.017e+00  4.813e+00   0.627 0.530884    
+black        2.678e+00  3.528e+00   0.759 0.447810    
+latino       1.267e+01  2.558e+00   4.953 7.77e-07 ***
+asian        5.138e+00  1.193e+01   0.431 0.666658    
+sparent      5.331e+01  1.789e+01   2.980 0.002909 ** 
+mincome     -5.091e-03  4.169e-03  -1.221 0.222125    
+poverty      1.457e+01  1.046e+01   1.393 0.163679    
+chci        -1.719e+01  5.323e+00  -3.230 0.001253 ** 
+lcp         -3.390e+00  6.214e+00  -0.545 0.585462    
+ur          -3.385e+00  1.420e+01  -0.238 0.811639    
+disable      7.741e+00  1.042e+01   0.743 0.457707    
+hi_pub      -1.745e+01  6.109e+00  -2.856 0.004317 ** 
+demv        -2.205e+01  3.134e+00  -7.036 2.51e-12 ***
+hosp         1.035e-02  1.558e-02   0.664 0.506726    
+vcrime      -1.950e-01  1.493e-01  -1.306 0.191574    
+commute_p    3.639e+01  1.475e+01   2.467 0.013705 *  
+wfh         -6.247e+01  1.168e+01  -5.346 9.75e-08 ***
+computer    -4.351e+01  6.946e+00  -6.264 4.36e-10 ***
+p_nursehome  3.310e+02  5.379e+01   6.154 8.69e-10 ***
+p_liquor     6.062e+02  5.465e+02   1.109 0.267399    
+drinking    -2.758e+01  1.114e+01  -2.477 0.013313 *  
+prematured   1.474e-01  1.770e-02   8.329  < 2e-16 ***
+lowbirthw    7.843e+01  2.149e+01   3.650 0.000267 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 1172 on 2660 degrees of freedom
+  (454 observations deleted due to missingness)
+Multiple R-squared:  0.4991,	Adjusted R-squared:  0.4935 
+F-statistic: 88.35 on 30 and 2660 DF,  p-value: < 2.2e-16
+
+
+MODEL 5
+
+Call:
+lm(formula = deathp ~ a85a + a7584 + a6574 + a5564 + a2034 + 
+    pdensity + pop + aindian + black + latino + asian + sparent + 
+    mincome + poverty + chci + lcp + ur + disable + hi_pub + 
+    demv + commute_p + wfh + computer + p_nursehome + p_liquor + 
+    drinking + prematured + lowbirthw + statename, data = model_data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3671.1  -554.9   -56.9   499.5  6958.8 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  1.010e+04  1.400e+03   7.215 6.95e-13 ***
+a85a         3.161e+02  3.658e+01   8.642  < 2e-16 ***
+a7584        2.180e+02  2.770e+01   7.869 5.08e-15 ***
+a6574       -7.871e+01  2.392e+01  -3.290  0.00101 ** 
+a5564       -3.920e+01  2.346e+01  -1.671  0.09492 .  
+a2034       -3.788e+01  1.268e+01  -2.987  0.00285 ** 
+pdensity     2.151e-02  2.206e-02   0.975  0.32951    
+pop          7.568e-05  6.650e-05   1.138  0.25521    
+aindian      5.365e+00  4.467e+00   1.201  0.22985    
+black        1.625e+00  3.676e+00   0.442  0.65854    
+latino       8.747e+00  3.356e+00   2.606  0.00921 ** 
+asian        1.913e+01  1.297e+01   1.475  0.14035    
+sparent      2.976e+01  1.455e+01   2.046  0.04083 *  
+mincome     -9.618e-03  3.909e-03  -2.461  0.01393 *  
+poverty      1.071e+01  8.698e+00   1.231  0.21843    
+chci        -2.321e+01  4.824e+00  -4.811 1.59e-06 ***
+lcp         -4.978e+00  5.469e+00  -0.910  0.36275    
+ur          -4.406e+00  1.175e+01  -0.375  0.70761    
+disable      1.493e+01  8.986e+00   1.662  0.09662 .  
+hi_pub      -1.676e+01  7.791e+00  -2.151  0.03155 *  
+demv        -1.832e+01  3.184e+00  -5.756 9.57e-09 ***
+commute_p    3.806e+01  1.311e+01   2.903  0.00373 ** 
+wfh         -4.436e+01  9.998e+00  -4.437 9.49e-06 ***
+computer    -1.531e+01  5.974e+00  -2.563  0.01044 *  
+p_nursehome  3.149e+02  4.441e+01   7.092 1.67e-12 ***
+p_liquor     8.800e+00  4.970e+02   0.018  0.98588    
+drinking    -5.373e+01  1.921e+01  -2.798  0.00518 ** 
+prematured   1.333e-01  1.448e-02   9.203  < 2e-16 ***
+lowbirthw    5.128e+01  1.866e+01   2.749  0.00602 ** 
+statenameAL -5.489e+02  9.940e+02  -0.552  0.58083    
+statenameAR -5.020e+02  9.874e+02  -0.508  0.61119    
+statenameAZ  2.466e+02  1.013e+03   0.243  0.80778    
+statenameCA -1.384e+03  9.830e+02  -1.408  0.15930    
+statenameCO -3.041e+02  9.905e+02  -0.307  0.75887    
+statenameCT -4.746e+02  1.034e+03  -0.459  0.64637    
+statenameDC -7.346e+02  1.413e+03  -0.520  0.60322    
+statenameDE -1.199e+02  1.125e+03  -0.107  0.91509    
+statenameFL -2.842e+03  9.881e+02  -2.876  0.00406 ** 
+statenameGA  4.912e+02  9.884e+02   0.497  0.61925    
+statenameHI -2.402e+03  1.127e+03  -2.131  0.03314 *  
+statenameIA -1.585e+02  9.834e+02  -0.161  0.87194    
+statenameID -9.551e+02  9.979e+02  -0.957  0.33858    
+statenameIL -9.111e+02  9.822e+02  -0.928  0.35369    
+statenameIN -7.107e+02  9.846e+02  -0.722  0.47049    
+statenameKS -1.088e+03  9.887e+02  -1.100  0.27127    
+statenameKY -3.786e+02  9.834e+02  -0.385  0.70031    
+statenameLA -4.332e+02  9.897e+02  -0.438  0.66165    
+statenameMA -1.825e+02  1.010e+03  -0.181  0.85659    
+statenameMD -9.653e+02  9.964e+02  -0.969  0.33277    
+statenameME -1.579e+03  1.008e+03  -1.567  0.11721    
+statenameMI  2.326e+02  9.821e+02   0.237  0.81276    
+statenameMN -1.187e+03  9.827e+02  -1.207  0.22738    
+statenameMO -6.278e+02  9.859e+02  -0.637  0.52428    
+statenameMS -4.124e+02  9.943e+02  -0.415  0.67835    
+statenameMT  2.647e+02  9.937e+02   0.266  0.78997    
+statenameNC -1.397e+03  9.862e+02  -1.416  0.15686    
+statenameND -7.097e+02  9.984e+02  -0.711  0.47722    
+statenameNE -3.016e+03  9.920e+02  -3.040  0.00239 ** 
+statenameNH -1.043e+03  1.023e+03  -1.020  0.30793    
+statenameNJ  1.301e+02  9.986e+02   0.130  0.89631    
+statenameNM -1.232e+02  1.003e+03  -0.123  0.90217    
+statenameNV -6.712e+02  1.015e+03  -0.662  0.50834    
+statenameNY -1.140e+03  9.842e+02  -1.159  0.24665    
+statenameOH -4.186e+02  9.828e+02  -0.426  0.67017    
+statenameOK -9.892e+02  9.933e+02  -0.996  0.31943    
+statenameOR -1.352e+03  9.912e+02  -1.364  0.17264    
+statenamePA  1.322e+02  9.839e+02   0.134  0.89313    
+statenameRI -5.410e+01  1.068e+03  -0.051  0.95959    
+statenameSC -7.451e+02  9.934e+02  -0.750  0.45327    
+statenameSD  9.390e+01  9.922e+02   0.095  0.92461    
+statenameTN -4.784e+02  9.881e+02  -0.484  0.62835    
+statenameTX -2.564e+02  9.880e+02  -0.260  0.79525    
+statenameUT -2.594e+03  1.020e+03  -2.542  0.01109 *  
+statenameVA -4.178e+02  9.830e+02  -0.425  0.67085    
+statenameVT -1.621e+03  1.011e+03  -1.603  0.10895    
+statenameWA -9.549e+02  9.887e+02  -0.966  0.33424    
+statenameWI -3.878e+02  9.887e+02  -0.392  0.69491    
+statenameWV -1.046e+03  9.934e+02  -1.053  0.29232    
+statenameWY -2.686e+02  1.005e+03  -0.267  0.78931    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 968.7 on 2749 degrees of freedom
+  (317 observations deleted due to missingness)
+Multiple R-squared:  0.668,	Adjusted R-squared:  0.6585 
+F-statistic:  70.9 on 78 and 2749 DF,  p-value: < 2.2e-16
+
