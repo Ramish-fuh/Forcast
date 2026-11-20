@@ -1,0 +1,491 @@
+===== PAGE 1 =====
+Predictive Context Warming for
+Semantic Agent Clusters
+A Comparative Analysis of Global Deep Learning vs. Local Heuristic
+Forecasting using High-Fidelity Proxy Data
+Course:Dynamic Modeling and Forecasting in Big Data
+Instructor:William Yu
+Michael R. Culver
+Harvard University
+December 18, 2025
+
+===== PAGE 2 =====
+Abstract
+As Large Language Models (LLMs) evolve into autonomous agentic workflows, the
+infrastructure bottleneck has shifted from token generation speed tocontext loading.
+This project addresses the “Cold Start” latency problem by benchmarking aPredic-
+tive Context W armingsystem using high-fidelity proxy data (UCI Electricity Load
+Diagrams).
+The primary objective is a comparative analysis of two forecasting architectures:
+“Global” Deep Learning (DeepAR) versus “Local” Machine Learning heuristics (Light-
+GBM). We evaluate these models across distinct agent archetypes, ranging from routine
+to highly volatile traffic. Experimental results indicate that local Gradient Boosting
+(LightGBM) consistently outperforms the Deep Learning baseline in both efficiency
+(NMAE 0.0561 vs 0.0900 on standard clusters) and robustness (NMAE 0.1656 vs 0.1936
+on volatile clusters).Subject to validation against production agent traces, we
+conclude that for this class of sparse, bursty time series, a lightweight local model offers
+the superior balance of accuracy and computational cost.
+2
+
+===== PAGE 3 =====
+Contents
+1 Introduction 4
+1.1 The Infrastructure Bottleneck: Context Loading . . . . . . . . . . . . . . . . 4
+1.2 Methodological Approach: The Physical-to-Digital Analogy . . . . . . . . . . 4
+1.3 Comparative Framework: A Spectrum of Complexity . . . . . . . . . . . . . 4
+1.4 The Physical-to-Digital Analogy . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2 Data and Methodology 6
+2.1 Preprocessing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2.2 Archetypal Clustering . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3 Architecture and Implementation 6
+3.1 Global Pipeline: Cluster-Based DeepAR . . . . . . . . . . . . . . . . . . . . 6
+3.2 Local Pipeline: Walk-Forward Heuristics . . . . . . . . . . . . . . . . . . . . 7
+3.3 Model Specifications and Effective Equations . . . . . . . . . . . . . . . . . . 9
+4 Experimental Results 10
+4.1 Global Aggregate Performance . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+4.2 The ”Cluster 4” Majority: Efficiency Wins . . . . . . . . . . . . . . . . . . . 11
+4.3 The “Cluster 1” Anomaly: Robustness of Machine Learning . . . . . . . . . 12
+5 Discussion 13
+5.1 Architectural Comparison: Local vs. Global . . . . . . . . . . . . . . . . . . 13
+5.2 Rationale for Model Selection . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+5.2.1 Volatility Modeling (GARCH) . . . . . . . . . . . . . . . . . . . . . . 13
+5.2.2 Dynamic Factor Models & VECM . . . . . . . . . . . . . . . . . . . . 14
+5.3 Comparison with Modern Foundation Models . . . . . . . . . . . . . . . . . 14
+5.4 Business Impact: The Economics of Context Memory Caching . . . . . . . . 14
+6 Conclusion 15
+3
+
+===== PAGE 4 =====
+1 Introduction
+1.1 The Infrastructure Bottleneck: Context Loading
+As Large Language Models (LLMs) evolve from stateless chat interfaces into autonomous
+Multi-Agent Systems (MAS), the primary infrastructure bottleneck has shifted from token
+generation speed tocontext loading. Specialized agents—such as ”Payroll Bots” or ”Legal
+Analysts”—require the retrieval of massive semantic indices (RAG contexts) before process-
+ing a single query. Current reactive systems can incur a “Cold Start” latency of 10–60+
+seconds per session. As demonstrated by the PagedAttention architecture [3], memory frag-
+mentation and bandwidth are the primary constraints in high-throughput serving. This
+project proposes aPredictive Context Warmingstrategy to eliminate this latency by
+forecasting agent usage 24 hours in advance, enabling a Just-In-Time (JIT) pre-fetch mech-
+anism.
+1.2 Methodological Approach: The Physical-to-Digital Analogy
+Due to the proprietary nature of production agent traffic, this study employs aPhysical-to-
+Digital Analogy, utilizing the UCI Electricity Load Diagrams [4] as a high-fidelity math-
+ematical proxy. This dataset was selected because electricity usage mirrors the statistical
+properties of agent compute consumption:
+•Seasonality:Like household power, agent traffic exhibits strong daily and weekly
+routines.
+•Burstiness:Both domains feature stochastic spikes (appliance startup vs. complex
+query execution).
+•Heterogeneity:The dataset allows forArchetypal Clustering, enabling us to test
+models against distinct behaviors ranging from ”Standard Routine Users” to highly
+volatile ”Night Ops” agents.
+1.3 Comparative Framework: A Spectrum of Complexity
+The core objective is to identify the optimal forecasting architecture by benchmarking a
+hierarchy of model complexity. We employ aWalk-Forward Validationscheme to evaluate
+four distinct modeling categories:
+•Heuristic Baselines (Naive Persistence, Holt-Winters):Establishing the perfor-
+mance floor; these models test whether complex patterns exist beyond simple repetition
+and trend smoothing.
+•Statistical Methods (ARIMA):A classical approach assessing the value of linear
+autocorrelation without the overhead of machine learning.
+•Local Machine Learning (LightGBM, XGBoost):Independent Gradient Boost-
+ing ensembles trained on per-agent engineered features to capture non-linear seasonal-
+ity.
+4
+
+===== PAGE 5 =====
+•Global Deep Learning (DeepAR):A probabilistic Recurrent Neural Network trained
+on the entire dataset simultaneously to test ifcross-learning(pooling data from all
+agents) improves individual accuracy.
+We aim to determine if the cross-learning capabilities of a Global model provide sufficient
+accuracy gains to justify its higher training and inference costs compared to lightweight Local
+models.
+1.4 The Physical-to-Digital Analogy
+To benchmark these architectures without proprietary agent traffic data, we employ a
+Physical-to-Digital Analogy, using the UCI Electricity Load Diagrams as a mathematical
+proxy.
+•Clients as Agents:Individual electricity consumers (N= 370) represent distinct
+semantic agents.
+•Load as Tokens:Power load (kW) proxies for Token Volume (Compute/VRAM
+usage).
+•Grid Spikes as Bursts:Stochastic spikes in usage mirror the “bursty” arrival rates
+of agent queries.
+Physical Proxy
+(UCI Electricity)
+Digital Target
+(Agent Orchestration)
+Client ID(N= 370) Semantic Capability
+(e.g., ”Payroll Bot”, ”SQL Agent”)
+Represents
+Cluster(k= 5) F unctional Group
+(e.g., ”Finance Dept”, ”HR”)
+Maps to
+Load (kW) T oken V olume
+(Compute/VRAM Resources)
+Proxies for
+Grid Spikes Burst Queries
+(Sudden Context Loading)Simulates
+Figure 1: The Physical-to-Digital Analogy. We treat the UCI Electricity dataset as a high-
+fidelity mathematical proxy for Agent Token Volume. Just as households have predictable
+daily load curves with sudden appliance spikes, Semantic Agents have predictable routine
+queries with sudden ”burst” tasks (e.g., end-of-month reporting).
+5
+
+===== PAGE 6 =====
+2 Data and Methodology
+2.1 Preprocessing
+The dataset (370 clients) was resampled to 1-hour intervals to match standard cloud infras-
+tructure auto-scaling windows.
+2.2 Archetypal Clustering
+To simulate ”Departmental” groupings, we applied K-Means Clustering (k= 5). Table 1
+details the identified archetypes.
+Clust N Avg Load Std Dev Peak Rep. Client Agent Archetype
+0 3 15,967 kW 4,306 17:00 MT 370 ”High Power / Enter-
+prise”
+1 9 311 kW 119 00:00 MT 164 ”Night Ops / Erratic”
+2 1 48,502 kW 35,283 17:00 MT 362 ”The Whale”
+(Single Massive User)
+3 83 353 kW 128 11:00 MT 325 ”Mid-Day Routine”
+4 274 347 kW 134 18:00 MT 316 ”Standard User”
+Table 1: Cluster Breakdown. Note that Cluster 4 represents 74% of all clients, defining the
+”Standard” behavior.
+Analysis of Archetypes:
+•Cluster 4 (The Majority):With 274 clients, this cluster represents the ”Standard
+Agent”—predictable, daily usage peaking at 18:00. Success here dictates the Global
+Average.
+•Cluster 1 (The Anomaly):A small group (9 clients) with a peak hour of Midnight
+(0:00). This represents highly irregular, specific agents (e.g., batch processing bots)
+that are difficult to predict.
+3 Architecture and Implementation
+We developed a dual-pipeline benchmarking system to evaluate Global Deep Learning against
+Local Heuristics. The system utilizes a walk-forward validation strategy to simulate a real-
+world production environment where forecasts are regenerated every 24 hours.
+3.1 Global Pipeline: Cluster-Based DeepAR
+The Deep Learning pipeline utilizesGluonTSand PyTorch Lightning.
+6
+
+===== PAGE 7 =====
+zt
+LSTM
+Cell
+µ, σ, ν
+Student-T
+ˆzt+1
+LSTM
+Cell
+µ, σ, ν
+Student-T
+ˆzt+24
+LSTM
+Cell
+µ, σ, ν
+Student-T
+. . .
+Sample Sample
+ht ht+1
+Context Window
+(Last 168 Hours)
+Prediction Horizon
+(Next 24 Hours)
+Figure 2: DeepAR Architecture Visualization. The model operates autoregressively: hidden
+statesh t propagate horizontally, while the output distribution parameters (µ, σ, ν) are sam-
+pled to provide the input ˆzfor the next time step.
+To manage computational overhead while maintaining specificity, we employed a ”Cluster-
+Based” training strategy rather than a single monolithic model.
+•Model Topology:We utilized the DeepAR estimator [1], an autoregressive Recurrent
+Neural Network (RNN) that estimates the probability distribution of the future time
+series.
+•Distribution:AStudentTOutputdistribution was selected to handle the ”heavy
+tails” (burstiness) characteristic of agent token usage.
+•Context Window:The model utilizes a lookback window of 168 hours (7 days) to
+predict the next 24 hours.
+•Optimization:Training employed Early Stopping on validation loss with a patience
+of 5 epochs to prevent overfitting on the volatile agent clusters.
+3.2 Local Pipeline: Walk-Forward Heuristics
+The Local pipeline treats every agent (client) as an independent time series. This process
+was parallelized usingjoblibto execute concurrent simulations for the5 representative
+clients(one per cluster).
+7
+
+===== PAGE 8 =====
+Lag Features (t−24)
+Lag Features (t−168)
+Rolling Mean (24h)
+Temporal (Hr, Day)
+Engineered Input F eatures
+Concatenated V ector xt
+T ree 1
+(Base)
+T ree 2
+(Residual)
+...
+T reeK
+(Refinement)
+Σ ˆyt+1
++f1(x)
++ηf2(x)
++ηfk(x)
+Local Model Instance (Clienti)
+Figure 3: Local Gradient Boosting Architecture. To capture the multi-seasonal nature
+of agent traffic, the model ingests both Daily Lags (t−24) and Weekly Lags (t−168).
+These features are explicitly concatenated into a unified Feature Vectorx t, which is then
+consumed by every tree in the ensemble. This structure is replicated independently for the
+5 representative clients.
+•Preprocessing:All series were log-transformed (log(1 +x)) to stabilize variance.
+Stationarity was enforced dynamically using the Augmented Dickey-Fuller (ADF) test
+to determine differencing order (d).
+•Feature Engineering:For the Machine Learning models (LightGBM, XGBoost), we
+engineered a feature set specifically designed to capture the ”Standard Agent” routines:
+–Daily Seasonality:24-hour lag (t−24).
+–Weekly Seasonality:168-hour lag (t−168) to capture ”Monday vs. Sunday”
+behavior.
+–Trend/Stability:24-hour rolling mean.
+–Context:Hour of day and Day of week.
+•Models:
+– Models:
+∗Baseline (Naive Persistence):The simplest heuristic, defined as ˆy t =
+yt−24. This model assumes that ”tomorrow will look exactly like today.” It
+serves as the critical floor for accuracy; any complex model failing to beat
+this baseline is adding cost without value.
+8
+
+===== PAGE 9 =====
+∗Holt-Winters:A Triple Exponential Smoothing method that explicitly
+models level, trend, and seasonality components. It serves as an intermediate
+benchmark between simple persistence and rigorous statistical modeling.
+∗ARIMA:Configured as (1, d,1)×(1,0,0,24) to capture daily seasonality via
+statistical autocorrelation.
+∗LightGBM/XGBoost:Gradient boosting regressors trained on the engi-
+neered features with a learning rate of 0.05 and 100 estimators.
+3.3 Model Specifications and Effective Equations
+To ensure reproducibility, Table 2 details the effective mathematical logic for each model.
+The notation is defined as follows:
+•y t,ˆyt: The target variable (log-transformed load) and its point forecast at timet.
+•x t: The engineered feature vector input for ML models.
+•ϵ t: Prediction error (residual) whereϵ t =y t −ˆyt.
+•l t, bt, st: The Level, Trend, and Seasonality components for Holt-Winters smoothing.
+•ϕ,Φ, θ: The Autoregressive (AR), Seasonal AR, and Moving Average (MA) coefficients
+for ARIMA.
+•f k, K: The prediction function of thek-th tree and the total number of trees (K).
+•Ω(f k), γ: The regularization term penalizing tree complexity (unique to XGBoost) and
+its scaling weight.
+•µ t, σt, νt: The location, scale, and degrees of freedom parameters for the Student-T
+distribution utilized by DeepAR.
+9
+
+===== PAGE 10 =====
+Model Type Inputs / Structure Effective Prediction Equa-
+tion
+Group A: Heuristic Baselines
+NaivePersistencey t−24 ˆyt =y t−24
+Holt-
+Winters
+Triple Exp. Smooth-
+ing
+Level (l t), Trend (b t),
+Seasonality (st)
+ˆyt+h =l t +hb t +s t−24+h
+Group B: Statistical Models
+ARIMASARIMA
+(1, d,1)×(1,0,0) 24
+Daily Lag:y t−1
+Weekly Lag:y t−24
+Error:ϵ t−1
+ˆyt =µ+ϕ 1yt−1 +Φ1yt−24 +θ1ϵt−1
+(Wheredis set dynamically by ADF test)
+Group C: Machine Learning Ensembles
+XGBoostGradient Boosting
+(Level-wise)
+F eature V ector xt:
+[yt−24, yt−168,
+roll mean24,hour t,day t]⊤
+ˆyt = PKk=1 fk(xt) +γΩ(f k)
+LightGBMGradient Boosting
+(Leaf-wise)
+Feature Vectorx t
+(Same as above)
+ˆyt = PKk=1 fk(xt)
+Group D: Deep Learning
+DeepARAutoregressive RNN
+(Probabilistic)
+zt−1, ht−1
+(Latent Hidden State)
+ht = LSTM(ht−1, zt−1)
+zt ∼StudentT(µ t, σt, νt)
+ˆ yt =E[z t]
+Table 2: Effective Model Equations. The table details the mathematical formulation for the
+prediction ˆyt. Note that while LightGBM and XGBoost share the same core summationP fk, XGBoost explicitly optimizes the regularization termγΩ(f k) in its objective function.
+4 Experimental Results
+4.1 Global Aggregate Performance
+Since Cluster 4 represents the ”Standard” agent behavior (74% of population), its represen-
+tative serves as the primary benchmark for stability. LightGBM dominated this category,
+leading to the best efficiency scores.
+Note:To strictly isolate architectural performance from intra-cluster noise, metrics were
+computed on the representative centroid client for each cluster. Error metrics (NMAE/N-
+RMSE) were normalized by the ground-truth mean load of the specific target series (NMAE =
+MAE
+¯y , NRMSE = RMSE¯y ) during the test window. This ensures that error percentages are rela-
+tive to each agent’s individual capacity, preventing the massive ”Whale” agents from skewing
+the global error metrics.
+10
+
+===== PAGE 11 =====
+Model Avg NMAE (Accuracy) Avg NRMSE (Reliability)
+LightGBM 0.1167 0.1840
+XGBoost 0.1198 0.1909
+Holt-Winters (HW) 0.1332 0.1896
+DeepAR 0.1333 0.1904
+Naive 0.1462 0.2299
+ARIMA 0.1544 0.2259
+Table 3: Aggregate Performance across all 5 Clusters. LightGBM is the most efficient
+baseline.
+4.2 The ”Cluster 4” Majority: Efficiency Wins
+For the 274 clients in Cluster 4, usage is regular. LightGBM captures this perfectly with
+extremely low error rates. DeepAR is overkill here, actually adding noise.
+Figure 4: Test forecast for Cluster 4 for each model.
+11
+
+===== PAGE 12 =====
+Model (Cluster 4) NMAE NRMSE
+LightGBM 0.0561 0.0902
+ARIMA 0.0574 0.1004
+XGBoost 0.0584 0.0932
+Holt-Winters 0.0587 0.0843
+Naive 0.0593 0.1039
+DeepAR 0.0900 0.1228
+Table 4: Cluster 4 Performance (N= 274). Simple, fast models outperform Deep Learning.
+4.3 The “Cluster 1” Anomaly: Robustness of Machine Learning
+Looking at averages can be dangerous, but the “Cluster 1” (Night Ops) test case confirms
+the dominance of gradient boosting. In this high-volatility cluster, traditional statistical
+models collapsed; ARIMA yielded a catastrophic 43.8% error rate.
+However,challenging the prevailing assumptionthat Deep Learning is required for
+volatile data, LightGBM maintained the highest reliability even here. It achieved an NMAE
+of 0.1656, outperforming DeepAR (0.1936). While DeepAR was stable compared to ARIMA,
+it did not offer a performance advantage to justify its computational cost.
+Figure 5: Test forecast for Cluster 1 for each model.
+12
+
+===== PAGE 13 =====
+Model (Cluster 1) NMAE NRMSE
+LightGBM 0.1656 0.2861
+XGBoost 0.1685 0.2886
+DeepAR 0.1936 0.2896
+Holt-Winters 0.3157 0.4434
+Naive 0.3572 0.5343
+ARIMA 0.4382 0.5819
+Table 5: Cluster 1 Performance. LightGBM remains the most robust model, even in volatile
+conditions.
+5 Discussion
+5.1 Architectural Comparison: Local vs. Global
+The comparative analysis yields distinct insights into the suitability of each architecture for
+agent traffic.
+•Efficiency in Routine (Cluster 4):For the majority of standard agents, LightGBM
+(NMAE 0.0561) outperformed DeepAR (0.0900). This suggests that explicit feature
+engineering (Lags, Rolling Means) captures the simple daily seasonality of routine
+agents more effectively than the latent state representation of an RNN.
+•Robustness in Volatility (Cluster 1):The “Night Ops” cluster served as the
+stress test. While statistical baselines like ARIMA failed (NMAE 0.4382), LightGBM
+(0.1656) outperformed DeepAR (0.1936). This highlights a key distinction ininductive
+bias: DeepAR attempts to smooth the time series, often under-predicting sharp spikes.
+LightGBM’s decision trees, by contrast, can partition the feature space to isolate and
+predict discrete burst events without smoothing.
+5.2 Rationale for Model Selection
+In designing this comparative study, we evaluated but ultimately deprioritized several other
+advanced time-series methodologies.
+5.2.1 Volatility Modeling (GARCH)
+Given the high variance in Cluster 1, a Generalized Autoregressive Conditional Heteroskedas-
+ticity (GARCH) model was considered.
+•Analysis:GARCH is designed to forecast variance (σ 2t ), making it ideal for risk man-
+agement.
+•Exclusion:Our objective iscapacity planning(estimating the expected Mean Load),
+not risk quantification. While DeepAR provides probabilistic bounds implicitly, adding
+13
+
+===== PAGE 14 =====
+a dedicated GARCH pipeline was deemed unnecessary for the core task of pre-loading
+cache contexts.
+5.2.2 Dynamic Factor Models & VECM
+We considered multivariate approaches like Vector Error Correction Models (VECM) or
+Dynamic Factor Models (DFM) to capture inter-agent dependencies.
+•Analysis:These models excel when time series are cointegrated (e.g., financial assets
+moving together).
+•Exclusion:We assume that agent workloads are typically independent to make use of
+this proxy data; a “Payroll Bot” spike does not imply a “Legal Bot” dip. The lack of
+clear cointegration, combined with the high dimensionality of the dataset (N= 370),
+suggests that VECM would suffer from overfitting compared to the independent Local
+approach.
+5.3 Comparison with Modern Foundation Models
+While this study focused on the dichotomy between classical baseline ML models and Prob-
+abilistic RNNs, recent advancements have introduced Transformer-based architectures; we
+acknowledge that these models may offer superior zero-shot performance. However, our find-
+ings that LightGBM outperforms DeepAR align with benchmarks on tabular time series [2],
+which suggest that for univariate series with strong seasonal features, Gradient Boosting
+remains a state-of-the-art baseline in terms of data efficiency and training cost. We priori-
+tized LightGBM for its operational ”lightness” in a sidecar deployment pattern, where the
+memory footprint of a Transformer-based forecaster might contend with the Agent’s own
+KV-cache.
+5.4 Business Impact: The Economics of Context Memory Caching
+The technical superiority of LightGBM translates directly into operational efficiency for an
+AI Orchestration Platform. In a memory-constrained environment where RAG contexts can
+reach gigabytes in size, the primary bottleneck is memory bandwidth and capacity.
+•Latency Elimination (Pre-Fetch Strategy):Current reactive systems can incur a10–
+60+ second penaltyfor loading large contexts. By utilizing the LightGBM forecast,
+we implement aPre-Fetch Policy: contexts can be loaded into active memory prior
+to predicted usage spikes & bursts.
+•Quantified Metric: Theoretical Pre-Fetch Rate (η):To operationalize the NMAE re-
+sults, we estimate the Effective Pre-Fetch Rate (η)—the probability that a context
+is successfully loaded before a session begins. By inverting the error rate weighted
+by cluster population (w c) for the ”Standard” clusters (96% of volume), we derive a
+theoretical ceiling:
+ηest =
+X
+c∈Routine
+wc(1−NMAE c)≈94%
+14
+
+===== PAGE 15 =====
+Applying a conservative 10% penalty for timing misalignments, we project aNet Hit
+Ratio of≈85%. In a production environment serving 10,000 daily sessions, this could
+theoretically eliminate over 70 hours of aggregate daily latency.
+•The ”Dynamic Context” Caveat:It is critical to acknowledge the ”hand-waviness” of
+this derivation. The translation from Electricity Load (static infrastructure) to Agent
+Context (dynamic semantics) is imperfect. Unlike a power grid, agentic memory is
+highly mutable: RAG indices grow, vector densities shift, and topics evolve (”Semantic
+Drift”). A forecasting model might correctly predict volume (compute load) but fail
+to capture that the agent requires a different set of documents than it did yesterday.
+Consequently, the 85% figure represents a best-case scenario assuming static context
+definitions; in a highly dynamic agentic workflow, real-world hit rates will likely exhibit
+higher variance.
+6 Conclusion
+This study presented a comparative analysis of Global Deep Learning and Local Machine
+Learning architectures for the problem ofPredictive Context Warming. Using high-
+fidelity proxy data, we benchmarked the forecasting models on both accuracy and computa-
+tional efficiency.
+The results demonstrate thatLightGBMprovides the superior architectural fit for this
+domain. It consistently achieved lower error rates than DeepAR across both standard (N=
+274) and volatile clusters, while requiring significantly less computational overhead. While
+DeepAR offered stability over traditional statistical baselines (ARIMA), it did not justify its
+training complexity in this specific application.
+We therefore recommend a Unified LightGBM Orchestration Layer as the optimal base-
+line solution. This approach maximizes business value, offering a projected85% Cache
+Hit Ratioand potentially eliminating hours of cumulative latency per day. Future imple-
+mentation efforts should focus on validating these theoretical gains against live agent logs,
+specifically monitoring for semantic drift that may degrade the utility of pre-fetched contexts.
+15
+
+===== PAGE 16 =====
+References
+[1] Salinas, D., Flunkert, V., & Gasthaus, J. (2019). DeepAR: Probabilistic Forecasting with
+Autoregressive Recurrent Networks.arXiv preprint arXiv:1704.04110.
+[2] Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still
+outperform deep learning on tabular data?arXiv preprint arXiv:2207.08815.
+[3] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., ... & Stoica, I. (2023).
+Efficient Memory Management for Large Language Model Serving with PagedAttention.
+arXiv preprint arXiv:2309.06180.
+[4] Trindade, A. (2015). ElectricityLoadDiagrams20112014.UCI Machine Learning Reposi-
+tory. DOI: https://doi.org/10.24432/C58C86.
+Link to Final Project Video:
+https://drive.google.com/file/d/1XDlhdNFnm7jtRfWiLhbTvnrUkgGa28Ed/view?usp=sharing
+Generative AI was used to assist in building this project.
+16

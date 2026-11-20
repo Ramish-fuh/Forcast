@@ -1,0 +1,23 @@
+{
+  "observations": 2211,
+  "geographies": 11,
+  "start": "2010-01-01",
+  "end": "2026-09-01",
+  "national_winners": [
+    {
+      "horizon": 3,
+      "model": "Persistence",
+      "RMSE": 1.6908358407472832
+    },
+    {
+      "horizon": 6,
+      "model": "ARIMA",
+      "RMSE": 2.4615263141000328
+    },
+    {
+      "horizon": 12,
+      "model": "Persistence",
+      "RMSE": 4.011121062991139
+    }
+  ]
+}

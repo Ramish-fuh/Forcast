@@ -1,0 +1,200 @@
+===== PAGE 1 =====
+1 
+ 
+Harvard Extension Data Science 
+Dynamic Modeling and Forecasting in Big Data 
+Instructor: William Yu 
+Final Project 
+ 
+• Project Goal:  
+o The objective of this final project is to apply time series and/or dynamic models to a real-
+world dataset and generate meaningful predictions. 
+o In the age of artificial intelligence, you are encouraged to take full advantage of AI tools 
+to enhance the quality, creativity, and usefulness of your project. In addition to using AI to 
+help write a paper, think about how AI can help you improve forecasting, discover new 
+insights, automate analytical tasks, or create an innovative final product. 
+• Topic Selection: You are responsible for choosing your project topic. Select a topic based on 
+your personal interests, career goals, or relevant work experience. 
+• Data Suggestion: The bigger the dataset, the merrier. You may choose any real-world 
+dataset. It is better that it contains a time variable, such as year, month, day, or intraday 
+frequency. 
+• You cannot submit a project that has already been completed or submitted for another class. 
+• This is an individual project. But a group project is allowed and all group members will 
+receive the same grade.   
+Two Ways to Leverage AI in Your Project 
+You are encouraged to incorporate at least one of the following AI components. You may 
+combine both. 
+Option A: Use AI/LLM to Generate Forecasts and Compare Forecasting Performance 
+Use AI tools or AI-based forecasting systems to directly generate forecasts for your variables of 
+interest, and compare their results with conventional time-series or machine-learning models. For 
+example, you might compare forecasts from ChatGPT, Claude, or a specialized AI/LLM 
+forecasting model against ARIMA, ETS, Prophet, regression, or other methods covered in class. 
+The important question is whether AI/LLM provides more accurate forecasts, complementary 
+insights, or other advantages relative to established methods. 
+Your comparison should include appropriate out-of-sample testing, consistent forecast horizons, 
+and forecast accuracy measures (such as MAE, RMSE, or MAPE when appropriate). Explain 
+how the AI-generated forecasts were produced and what information was available to each 
+forecasting approach. 
+
+===== PAGE 2 =====
+2 
+ 
+If you use an AI tool as a “black box” to generate forecasts, do not accept its results uncritically. 
+Verify the outputs, document the inputs and assumptions, and assess forecast accuracy. 
+Option B: Use AI to Make Your Forecasting Project More Interactive, Agentic, or 
+Innovative 
+Use AI tools to enhance the presentation, usability, interactivity, or functionality of your project. 
+For example, you could: 
+• Build an interactive forecasting dashboard that allows users to select variables, change 
+forecast horizons, or compare models. 
+• Develop a website or application that visualizes historical data, generates forecasts, and 
+explores alternative scenarios. 
+• Create an AI-powered forecasting assistant that can answer questions about trends, 
+interpret forecast results, or explain changes in predictions. 
+• Build an automated or agentic analytical workflow that retrieves new data, updates 
+forecasting models, and produces visualizations or summaries. 
+• Develop a dynamic forecasting product using GitHub, Streamlit, Shiny, or other 
+platforms. 
+You are free to use AI tools such as ChatGPT, Codex, Claude, Claude Code, GitHub Copilot, or 
+other systems to help with coding, statistical analysis, visualization, debugging, and product 
+development. You are not expected to develop every component from scratch. However, you 
+should understand your analytical methods, critically evaluate AI-generated results, and ensure 
+that your final product works as intended. 
+Three Components of the Final Project 
+(1) PowerPoint Presentation (Optional for Undergraduate Credit) 
+Prepare a slide deck of no more than 10 slides and deliver a 10-minute presentation. You may 
+choose one of the following presentation formats: 
+• Live presentation on the final instruction day. Sign-up is required, as only 10 slots are 
+available. A participation bonus will be awarded for live presentations.  
+• Pre-recorded presentation using one of the following methods:  
+1. Use PowerPoint’s recording function and submit the recorded slides. Do not submit a 
+video file, as the file size may be too large.  
+2. Upload your video recording to YouTube and show your YouTube weblink in the 
+report. 
+(2) A Written Report and/or Any Other Form of Output 
+Regardless of its format, the output should address four elements: 
+
+===== PAGE 3 =====
+3 
+ 
+1. Purpose and motivation: Explain the objective and relevance of your data analytics or 
+forecasting project. 
+2. High-quality visualization: Present clear, informative, and compelling visualizations. 
+3. Methodology and validation: Explain how and why you selected your models, and 
+provide appropriate test-set or out-of-sample validation. If applicable, compare AI-
+generated forecasts with conventional models. 
+4. Storytelling and conclusions: Tell an interesting or persuasive story and explain the major 
+insights or takeaways from your findings. 
+For a traditional written report, include an executive summary at the beginning and keep the 
+entire report, including charts, tables, and references, between 5 and 20 pages. 
+For an alternative digital or product-based output, provide a working link or accessible 
+demonstration, together with a brief description explaining the project's objectives, forecasting 
+methods, results, and how to use the product. 
+(3) Code 
+Submit your analytical code and supporting files so that your forecasting methods and results can 
+be reviewed or reproduced. If you develop a website, application, or dashboard, you may provide 
+a GitHub repository or another accessible source-code link. Briefly explain which AI tools you 
+used and how they contributed to the forecasting analysis or project development. 
+Submission and Grading 
+Submit your project through Canvas by midnight, December 17. 
+I will share your project files with the class through Canvas so that students can learn from one 
+another. If your data or project contains proprietary information that cannot be shared, please let 
+me know. 
+Grading will be based primarily on the four elements described above: motivation, visualization, 
+methodology and validation, and storytelling. 
+A project may receive a higher grade if it demonstrates one or more of the following: 
+• Particularly interesting, persuasive, or insightful storytelling. 
+• Rigorous and thoughtful data analytics or forecasting analysis. 
+• A novel idea, methodology, or creative use of AI. 
+• A useful, interactive, or innovative final product. 
+ 
+ 
+ 
+ 
+ 
+
+===== PAGE 4 =====
+4 
+ 
+Useful Public Datasets and Forecasting Resources 
+1. General-purpose datasets and forecasting competitions 
+• Kaggle Datasets — Datasets covering business, economics, finance, retail, and machine learning. 
+• Kaggle Competitions — Prediction and data science competitions with evaluation metrics and 
+benchmarks. 
+• M Forecasting Competitions (M4/M5/M6) — Time-series forecasting competition datasets, 
+benchmark methods, and submitted models. Particularly valuable for comparing statistical and 
+machine learning forecasts.  
+• UCI Machine Learning Repository — Research datasets for regression, classification, and other 
+machine learning tasks. 
+• Google Dataset Search — Search for datasets across universities, government agencies, and 
+research institutions. 
+• Harvard Dataverse — Research datasets and replication materials from academic studies. 
+• Our World in Data — International socioeconomic, demographic, and environmental data. 
+2. U.S. economic data and forecasting indicators 
+• FRED — Federal Reserve Economic Data — Extensive U.S. and international macroeconomic 
+and financial time series. 
+• ALFRED — Archival FRED — Historical vintages of economic data, allowing researchers to 
+evaluate forecasts using information actually available at the time.  
+• Bureau of Economic Analysis (BEA) — GDP, personal income, consumption, industry accounts, 
+and regional economic indicators. 
+• Bureau of Labor Statistics (BLS) — Employment, unemployment, wages, CPI, PPI, and 
+productivity. BLS API supports programmatic data retrieval. 
+• U.S. Census Bureau — Population, income, housing, businesses, and regional economic 
+statistics. Includes Census Data APIs. 
+• Congressional Budget Office (CBO) Data — Historical fiscal data and projections of GDP, 
+inflation, interest rates, federal spending, and deficits.  
+• Philadelphia Fed — Real-Time Data Set for Macroeconomists — Historical GDP, inflation, and 
+other macroeconomic data vintages for realistic forecast evaluation.  
+• Philadelphia Fed — Survey of Professional Forecasters and Other Data — Professional economic 
+forecasts, real-time economic indicators, and forecast comparison data.  
+• New York Fed — Consumer Expectations and Household Data — Inflation expectations, 
+spending expectations, household debt, and consumer surveys.  
+3. International economics, trade, and development 
+• World Bank Open Data — Global economic and development indicators, including GDP, trade, 
+investment, and demographics. 
+• World Bank DataBank — Customized country-level and cross-country datasets. 
+• International Monetary Fund (IMF) Data — International economic, monetary, fiscal, and 
+financial statistics. 
+• OECD Data Explorer — Cross-country economic, employment, productivity, industrial, and 
+social indicators. 
+• Penn World Table — International productivity, real GDP, capital, and growth accounting data. 
+• BIS Statistics — International banking, credit, exchange rates, debt securities, and property-price 
+statistics. 
+
+===== PAGE 5 =====
+5 
+ 
+• U.S. Census International Trade Data — U.S. imports and exports by trading partner, industry, 
+product, and location. Especially useful for supply-chain research.  
+• UN Comtrade Database — Detailed international merchandise trade by country, product, and 
+trading partner; suitable for bilateral trade and global supply-chain analysis.  
+4. Financial markets, corporate data, and housing 
+• Yahoo Finance — Historical stock prices, market indices, currencies, and company financial data. 
+• SEC EDGAR — Corporate financial statements and regulatory filings, including 10-K and 10-Q 
+reports. 
+• Robert Shiller Data — Long-run U.S. stock prices, dividends, earnings, and valuation measures. 
+• FHFA House Price Index — U.S. residential property prices by state, metropolitan area, and other 
+geographic levels. 
+• Zillow Research Data — Housing prices, rental indices, inventory, and other real estate market 
+indicators. 
+• Dallas Fed International House Price Database — Quarterly international housing prices for 
+cross-country comparisons. 
+5. Energy, climate, and alternative data 
+• U.S. Energy Information Administration (EIA) — Oil, natural gas, electricity, energy prices, 
+production, and inventories. 
+• NOAA Climate Data Online — Historical weather observations, temperature, precipitation, and 
+climate data. 
+• Google Trends — Search interest data useful for economic nowcasting, consumer demand, and 
+business forecasting. 
+• GDELT Project — Global news and event data for analyzing economic uncertainty, geopolitical 
+risks, and media sentiment. 
+6. Data access, AI, and interactive project tools 
+• FRED API — Download economic time series programmatically using Python, R, and other 
+languages.  
+• Google BigQuery Public Datasets — Large-scale publicly available datasets for SQL queries and 
+cloud-based analysis; query usage may involve charges.  
+• Streamlit — Build interactive forecasting applications and dashboards using Python. 
+• Shiny — Build interactive applications with R or Python. 
+• Quarto Dashboards — Publish analytical dashboards, forecasts, and reproducible reports. 
+• GitHub Pages — Publish static websites and project presentations. 
+ 

@@ -1,0 +1,924 @@
+===== PAGE 1 =====
+ 
+Stock Market Illiquidity Analysis 
+James Bulsiewicz 
+December 17, 2025 
+ 
+Abstract 
+I investigate if stock market illiquidity can be predicted  using 
+SARIMAX and neural network models. When using out -of-sample 
+forecasts, the SARIMAX model performs poorly,  but the forecasts 
+become accurate using one ste p ahead in -sample forecasts.  The 
+SARIMAX model forecasts are more accurate than the RNN models 
+within the validation sample . Though, the neural network models are 
+more accurate  within the test sample . Within the validation and test 
+samples, the SARIMAX and RNN models  perform worse than 
+persistent forecasts that predict the next period’s value will be equal to 
+the current period’s value. 
+ 
+ 
+ 
+  
+
+===== PAGE 2 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+2 
+ 
+Disclosures 
+   I reuse some code from other courses . I use code provided by Professor 
+Elston. When creating time series plots, I was getting a dimension mismatch error 
+when creating the series. There was a dimension mismatch between illiquid series 
+and dates indices. I used Google AI to fix this issue and implemented the periods 
+line below based o n Google AI's suggestion. I also use illiq_df['log_illiq'].values 
+instead of illiq_df['log_illiq'] based on Google AI suggestion.  I used Google AI to 
+tell me how to do one step ahead SARIMAX forecasts. I adapted code from Google 
+AI to complete this task. With the use of Google AI, I discovered that: (1) RMSE for 
+the SARIMAX and RNN models are not directly comparable because I scaled the 
+data when estimating the RNN model (but did not scale the data when estimating the 
+SARIMAX model), (2) I can undo the scaling by multiplying MSE by (max – min), 
+(3) I need to make sure to measure SARIMAX and RNN model accuracy using either 
+RMSE or MSE . In other words, need to use the same accuracy measure acros s 
+models. 
+ Illiquidity series was created using data obtained from the CRSP database. 
+Please do not publish this data without written permission from CRSP. 
+  
+
+===== PAGE 3 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+3 
+ 
+ In a perf ect world without market f rictions, investors do not have to worry 
+about whether the market is liquid or illi quid. Investors can buy and sell freely at 
+prices that  accurately reflect underlying fundamentals. However, in practice the 
+market has time varying liquidity. Thus, investors need to be co gnizant of whether 
+the market is liquid or illiquid at the time of trade. In an illiquid state, investors trades 
+could have an impact on prices caus ing investors to transact a t prices that do not 
+reflect underlying fundamentals. In other words, their trades could push prices away 
+from fu ndamentals. For example , if an asset ’s true value is $100  but because of 
+illiquidity, an investor buys the asset for $105 and sells the asset at $95, then the 
+investor loses $10 a trade. Relative to the purchase price, the investor loses 9.5% and 
+relative to the true price the investor loses 10%. While this might not seem like much, 
+for large investors , like Vanguard and Fidelity, trading large blocks of stock, this 
+materially impacts the profitability of a trade.  If Vanguard makes a $100 million 
+trade, Vanguard would lose 10% or $10 million due to illiquidity.  As a result, 
+Vanguard and Fidelity’s clients would earn a lower return simply due to illiquidity.  
+Stock market illiquidity is not a local phenomenon, impacting only local 
+residents, it is a world wide phenomenon  impacting millions, i f not billions, of 
+investors worldwide. According to the Department of the Treasury, foreign investors 
+own close to $16 trillion of U.S. equities. (Department of the Treasury, 2025) Thus, 
+we should expect that stock market illiquidity is an international concern. Investors 
+around the world care about whether their trades will distort prices and illiquidity is 
+almost certainly a factor in determining position initiation and closing times.  
+Investment managers like Vanguard, Blackrock, and Fidelity have a fiduciary duty  
+to act in the best interest of their clients, which includes making trades at optimal 
+times that will minimize any losses due to market frictions and illiquidity. Thus, for 
+wealth maximizing investors,  it is in  each investors best interest to try to forecast 
+
+===== PAGE 4 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+4 
+ 
+illiquidity. Being able to accurately forecast illiquidity should lead to higher lifetime 
+wealth.  
+In his ground breaking work, Amihud (2002) shows that there is a relation 
+between stock market illiquidity and returns. He measures illiquidity as the absolute 
+daily return scaled by daily dollar volume , averaged over a period . According to 
+Amihud, his illiquidity measure measures how much the price of a stock changed 
+relative to the stock’s dollar value of shares traded on that day. (Page 32) Based on 
+Google Scholar, Amihud’s ground breaking paper has been cited over fifteen 
+thousand times. Below  are the citations by year  for Amihud (2002) (available on 
+Google Scholar). 
+ 
+As can be seen in the figure above, this paper is highly cited and the citation per 
+year is growing over time. (Use the following link to obtain this figure: 
+https://scholar.google.com/scholar?cites=12492028550153233290&as_sdt=5,33&s
+ciodt=0,33&hl=en ) In 2025 alone, Amihud (2002) is cited close to 1,300 times. 
+This shows not only that this paper is highly influential but also that illiquidity is 
+an area of active research and his measure is used by thousands of researchers.  
+
+
+===== PAGE 5 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+5 
+ 
+Recently, there have been some novel illiquidity developments. Amihud and 
+Noh (2021) provides further evidence on stock market illiquidity and returns. They 
+provide additional evidence that illiquidity is related to future returns. Furthermore, 
+in recent machine learning research, illiquidity is an important factor driving 
+returns. Bali et al (2023) finds using machine learning methods that illiquidity is 
+one of the most important features. (See page 3580, figure 7) 
+ Stock market illiquidity is not just important to academic researchers. In 
+periods of high market turmoil, illiquidity may increase causing investors to receive 
+worse prices on their trades than they would receive in periods of high liquidity.  In 
+a MSCI blog post, Katiyar, Abucay, and Gosar (2020) state, “Alternative measures 
+like the Amihud illiquidity ratio, bid-ask spread and transaction costs may provide a 
+more comprehensive view of market liquidity.” Thus, illiquidity is discussed by 
+leading financial  institutions. Thus, forecasting illiquidity is an area of active 
+research that is of interest not just to academics, but to practitioners as well. Overall, 
+there is no doubt that being able to accurately forecast illiquidity is an area of interest 
+to millions of investors worldwide. 
+Using Amihud’s (2002) measure, I construct value -weighted stock market 
+illiquidity from 1926 to 2025. I attempt to forecast marketwide illiquidity using 
+SARIMAX and neural network models. I find SARIMAX model  out-of-sample 
+forecasts have very little variation and do not track the actual illiquidity values.  In 
+sample one period ahead SARIMAX forecasts are accurate.  SARIMAX forecasts 
+are more accurate than neural network forecasts within the validation sample. Neural 
+network forecasts, for the most part, track the variation in actual illiquidity and are 
+more accurate than SARIMAX forecasts within the test sample. However, within the 
+validation and test samples, I find that both SARIMAX and neural network forecasts 
+
+===== PAGE 6 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+6 
+ 
+underperform persistent forecasts that use current illiquidity as the forecast of next 
+period’s illiquidity. 
+ The remainder of this paper is organized as follows: data description and 
+preparation, exploratory data analysis, SARIMAX and neural network models 
+estimation and results, and concluding thoughts.  
+Data Description and Preparation 
+ I obtain daily stock prices, volume, and returns from Center for Research in 
+Security Prices, LLC (CRSP) via Wharton Research Data Services (WRDS). Daily 
+data is obtained from the CRSP Quarterly Update Stock -Version 2 Daily Stock File 
+database. I use monthly data to filter the stocks to be consistent with requirements 
+that I have seen used in academic financial research. I obtain monthly data from the 
+CRSP Quarterly Update Stock – Version 2 Monthly Stock File database. Following 
+Amihud (2002), I define daily illiquidity as 10e6 times absolute value of th e daily 
+return divided by dollar daily volume (price × shares traded).  The formula for 
+calculating Amihud (2002) illiquidity is: 
+𝐼𝑙𝑙𝑖𝑞𝑢𝑖𝑑𝑖𝑡𝑦𝑠,𝑚 = 106 [1𝐷 ∑ |𝑅𝑒𝑡𝑢𝑟𝑛𝑠,𝑑|𝑃𝑟𝑖𝑐𝑒𝑠,𝑑 × 𝑉𝑜𝑙𝑢𝑚𝑒𝑠,𝑑
+𝐷
+𝑖=1
+] 
+In the illiquidity formula, s indexes the stock, m indexes the month, D is the number 
+of non-zero volume days for stock s in month m, d is the trading day. 
+For each stock -month, monthly illiquidity is equal to  the average daily illiquidity 
+over the stock-month. After calculating illiquidity for each stock, I keep stocks that 
+meet the following requirements: monthly share price  between $5 and $1000 
+inclusive, U.S. incorporated flag = Y , issuer type = CORP (Corporation), security 
+type = Eqty (Equity), security sub type = COM (common stock), and share type = 
+
+===== PAGE 7 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+7 
+ 
+NS (No special share type specified). The filter is applied monthly. With the stocks 
+remaining after applying the filter, I calculate value weighted (Amihud) illiquidity 
+using the monthly stock illiquidity data. The monthly value-weighted illiquidity data 
+goes from January 1926 to September 2025.  In my analysis, illiquidity refers to 
+Amihud (2002) illiquidity measure. This measure captures the absolute change in a 
+stock’s price relative to how much dollar volume was used to generate that return.   
+ I split the illiquidity data into training, validation, and testing datasets. 
+Training data goes from 1926 to 1985; validation data goes from 1986 to 2005; 
+testing data goes from 2006 to 2025. There are 720, 240, and 237 observations 
+respectively in the training, validation, and testing datasets. 
+Data Analysis 
+Summary Statistics   
+ I present summary statistics for (value-weighted) illiquidity in the table below.  
+ 
+Illiquidity goes down over time. In other words, the market has become more liquid 
+since 1926.  
+Most and Least Illiquid Months 
+Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity
+Count 1197 1197 720 720 240 240 237 237
+Mean 197544 0.1497 195557 0.2285 199557 0.0401 201544 0.0216
+Std 2881 0.2420 1733 0.2849 578 0.0287 571 0.0316
+Min 192601 0.0004 192601 0.0262 198601 0.0050 200601 0.0004
+25% 195012 0.0292 194079 0.0589 199079 0.0119 201012 0.0092
+50% 197511 0.0612 195557 0.1026 199557 0.0394 201511 0.0141
+75% 200010 0.1417 197034 0.3215 200034 0.0624 202010 0.0242
+Max 202509 2.9451 198512 2.9451 200512 0.1334 202509 0.4069
+1986 to 2005 2006 to 2025Full sample 1926 to 1985
+
+===== PAGE 8 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+8 
+ 
+  
+Above, I show the most illiquid and liquid months. During 1932 the market was 
+highly illiquid. The highest illiquid month, August 1942, occured during World War 
+II. The lowest maximum illiquidity occurred between 1986 to 2005 (validation 
+sample). The highest liquidity occurred in 2025. 
+Time Series Plots 
+I plot the illiquidity series in the figure s below. Generally, illiquidity has 
+declining over time , especially during the 1986 to 2005 period . This could be 
+because decimalization occurred in the stock market within that period, reducing 
+transaction costs.  
+Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity
+194208 2.9451 194208 2.9451 198806 0.1334 201805 0.4069
+193207 2.1296 193207 2.1296 198801 0.1183 201808 0.1692
+193205 1.6841 193205 1.6841 198711 0.1094 201209 0.1016
+193206 1.5770 193206 1.5770 198802 0.1024 201702 0.0863
+193211 1.4689 193211 1.4689 199011 0.1015 201305 0.0742
+Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity Year-Month Illiquidity
+202508 0.0004 198210 0.0262 200401 0.0050 202508 0.0004
+202503 0.0005 198104 0.0273 200309 0.0054 202503 0.0005
+202506 0.0005 198011 0.0288 200402 0.0055 202506 0.0005
+202502 0.0006 198009 0.0297 200406 0.0056 202502 0.0006
+202509 0.0006 196810 0.0303 200404 0.0058 202509 0.0006
+2006 to 2025
+2006 to 2025
+Most liquid (least illiquid) months
+Most illiquid months 
+Full sample 1926 to 1985
+1986 to 2005
+1986 to 2005
+Full sample 1926 to 1985
+
+===== PAGE 9 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+9 
+ 
+ 
+
+
+===== PAGE 10 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+10 
+ 
+ 
+
+
+===== PAGE 11 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+11 
+ 
+ 
+
+
+===== PAGE 12 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+12 
+ 
+ 
+ 
+Distribution Plots 
+ I plot the distribution of illiquidity over the full sample and during the training 
+dataset. Illiquidity is positively skewed with a long right tail. 
+
+
+===== PAGE 13 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+13 
+ 
+ 
+
+
+===== PAGE 14 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+14 
+ 
+ 
+Over the full sample, illiquidity is generally between 0 and 1. However, there are a 
+few times where illiquidity spikes to much higher values. 
+ I log transform illiquidity and show the distributions after the transform below. 
+
+
+===== PAGE 15 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+15 
+ 
+ 
+
+
+===== PAGE 16 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+16 
+ 
+ 
+The full sample and training sample look more normally distributed than before. 
+However, the full sample almost looks like a head and shoulders pattern, while the  
+training sample looks like it could be bimodal. 
+Log Time Series Plots 
+ I create plots of the log time series and report them below.  Here, I created 
+these plots based on code provided by Professor Elston. When creating time series 
+plots, I was getting a dimension mismatch error when creating the series. There was 
+a dimension mismatch between illiquid series and dates indices. I used Google AI to 
+fix this issue and implemented the periods parameter instead of specifying end date 
+based on Google AI suggestion. I also use illiq_df['log_illiq'].values instead of 
+illiq_df['log_illiq'] based on Google AI suggestion. 
+
+
+===== PAGE 17 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+17 
+ 
+ 
+ 
+
+
+===== PAGE 18 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+18 
+ 
+ 
+ 
+The time series does not look stationary. In January 1926, log illiquidity is around -
+2, but by the end of the sample log illiquidity is around -8. 
+Correlations 
+
+
+===== PAGE 19 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+19 
+ 
+ I calculate correlations between current log illiquidity, lead one month log 
+illiquidity, and lagged log illiquidity over the prior 12 lags. The results are in the 
+figure below. 
+ 
+Log illiquidity is highly correlated with prior lags, with the correlations slowly 
+decaying as the lag increases. 
+Stationarity Tests   
+ I estimate Augmented Dickey Fuller and KPSS tests (Greene, 2008) to see if 
+the log illiq series is stationary.  
+
+
+===== PAGE 20 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+20 
+ 
+ 
+Based on the unit root test with constant, using either ADF or KPSS we conclude the 
+series is stationary. Based on unit root test with constant and time trend , ADF 
+conclusion is stationary at 10% level and KPSS concludes non -stationary at 1% 
+level. While not all tests produce the same conclusion, it seems that the series is non-
+stationary. I investigate this further using ACF and PACF plots. 
+Log Autocorrelations and Partial Autocorrelations 
+ I estimate autocorrelations and partial autocorrelations using a function 
+provided by Professor Elston. 
+ 
+In the autocorrelation plot shown above, autocorrelation is slow to decay. In the plot 
+to the right, the partial correlation is high for the first lag but decays rapidly 
+afterwards. There does not look like there is seasonality at this stage, but further 
+investigation may be warranted after controlling for high first lag autocorrelation. 
+According to Robert Nau at Duke University: 
+AR and MA signatures: If the P ACF displays a sharp cutoff while the 
+ACF decays more slowly (i.e., has significant spikes at higher lags), we 
+say that the stationarized series displays an "AR signature," meaning 
+ADF Statistic ADF p-value KPSS Statistic KPSS p-value
+log_illiq -1.647 0.459 2.949 0.01
+ADF Statistic ADF p-value KPSS Statistic KPSS p-value
+log_illiq -3.317 0.064 0.288 0.01
+Unit root test with constant
+Unit root test with constant and time trend
+
+
+===== PAGE 21 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+21 
+ 
+that the autocorrelation pattern can be explained more easily by adding 
+AR terms than by adding MA terms....   
+• Rule 6: If the P ACF of the differenced series displays a sharp cutoff 
+and/or the lag-1 autocorrelation is positive—i.e., if the series appears 
+slightly “underdifferenced”—then consider adding an AR term to the 
+model. The lag at which the P ACF cuts off is the indicated number of 
+AR terms. (Nau, 2007) 
+Based on this information, the series displays an AR 1 signature. 
+First Differenced Log Illiquidity Distribution 
+ I take the first difference of the illiquidity and log illiquidity series and plot 
+the time series below. In the first differenced illiquidity plot, it looks like the early 
+period dominates the dataset with much larger values. 
+ 
+
+
+===== PAGE 22 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+22 
+ 
+ 
+In the first differenced log illiquidity time series plot, while the later portion of the 
+series has much larger values, it is not as pronounced as in the first differenced 
+illiquidity plot. I use the log first differenced series going forward. 
+I show the distribution of the first differenced log illiquidity series below. It looks 
+much more Normally distributed than before. 
+
+
+===== PAGE 23 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+23 
+ 
+ 
+
+
+===== PAGE 24 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+24 
+ 
+ 
+Stationarity Tests Using First Differenced Log Illiquidity 
+ I test for stationarity and report the results below. 
+  
+Using either unit root with constant or with constant and time trend, I conclude the 
+process is stationary using the ADF and KPSS tests. KPSS p -value is right at the 
+10% threshold, so is marginally insignificant at the 10% level. 
+First Differenced Log Illiquidity Autocorrelation Analysis 
+ I construct the ACF and PACF plots for first differenced log illiquidity and 
+show these plots below. 
+ADF Statistic ADF p-value KPSS Statistic KPSS p-value
+fd log illiq -13.963 0 0.083 0.1
+ADF Statistic ADF p-value KPSS Statistic KPSS p-value
+fd log illiq -13.963 0 0.051 0.1
+Unit root test with constant
+Unit root test with constant and time trend
+
+===== PAGE 25 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+25 
+ 
+ 
+I use Ljung Box test to assess if there is still autocorrelation in the first differenced 
+log illiquidity series. The results for the first five lags are shown below. 
+ 
+Based on these results, there is still autocorrelation in the first differenced log 
+illiquidity series.  
+Apply Auto ARIMA to Log Illiquidity Series 
+ I apply auto arima, pm.auto_arima, from the pmdarima Python package using 
+code provided by Professor Elston. The results are reported below. I used the training 
+series to estimate the model. 
+Lag Ljung-Box StatisticLjung Box p-value
+1 28.392988 9.90E-08
+2 30.603901 2.26E-07
+3 36.11687 7.07E-08
+4 36.590259 2.19E-07
+5 37.356473 5.08E-07
+
+===== PAGE 26 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+26 
+ 
+  
+The best model does not have any seasonality components. It has first differencing 
+with AR(1) and MA(1) and no constant (intercept), i.e. ARIMA (1,1,1) without a 
+constant. Thus, the formula is: 
+𝛥𝐿𝑜𝑔 𝐼𝑙𝑙𝑖𝑞𝑢𝑖𝑑𝑖𝑡𝑦𝑡 = 𝜑1𝛥𝐿𝑜𝑔 𝐼𝑙𝑙𝑖𝑞𝑢𝑖𝑑𝑖𝑡𝑦𝑡−1 + 𝜃1𝜀𝑡−1 + 𝜀𝑡 
+
+
+===== PAGE 27 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+27 
+ 
+I provide the model summary with estimated coefficients. 
+ 
+The estimated model is  
+𝛥𝐿𝑜𝑔 𝐼𝑙𝑙𝑖𝑞𝑢𝑖𝑑𝑖𝑡𝑦𝑡 = 0.4796 × 𝛥𝐿𝑜𝑔 𝐼𝑙𝑙𝑖𝑞𝑢𝑖𝑑𝑖𝑡𝑦𝑡−1 − 0.7140 × 𝜀𝑡−1 + 𝜀𝑡 
+Current changes in log illiquidity are positively related to past changes and negative 
+related to past error. The coefficients are highly significant.  The null of the Ljung -
+Box test is that the series is uncorrelated, i.e. no autocorrelation. Based on the p -
+value = 0.80, the series no longer has autocorrelation using this model.  I show the 
+fit diagnostics in the plots below. 
+
+
+===== PAGE 28 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+28 
+ 
+ 
+The histogram looks approximately Normally distributed. The correlogram does not 
+show significant autocorrelation after lag zero. To me the residuals look like white 
+noise as desired. Most of the datapoints lie on the 45 -degree line in the QQ plot, 
+except for the tails. Overall, it seems that this model is accounting for 
+autocorrelation. I plot predicted log illiquidity and actual log illiquidity during the 
+validation period in the plot below. The plot shows out of sample forecasts that rely 
+on future forecasts to predict further into the future. 
+
+
+===== PAGE 29 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+29 
+ 
+ 
+The model does not do too well. For most dates, the predictions are flat, while the 
+actual series varies considerably. Thus, while this model was designed to fit the data, 
+it does not do too good of a job. The root mean squared error (RMSE) is 1.0837. 
+One Period Ahead Train Sample Forecasts 
+ Based on suggestions during my presentation, I investigate if RMSE can be 
+improved using one period ahead forecasts. I used Google AI to tell me how to make 
+one period ahead forecasts. I adapted code provided by Google AI to complete some 
+of this analysis. After estimating the optimal SARIMAX model found in the previous 
+
+
+===== PAGE 30 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+30 
+ 
+section, I generate one period ahead train sample forecasts using actual lagged values 
+and show the forecasts and actual values in the plot below. 
+ 
+The forecasts look close to the actual values  within the training sample. RMSE in 
+the training sample is 0.2371. 
+One Period Ahead Validation Sample Forecasts 
+ Using the model fitted using the training data, I make one period ahead 
+forecasts using the validation sample.  I plot the predictions and actual validation 
+values in the chart below. 
+
+
+===== PAGE 31 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+31 
+ 
+ 
+The forecasts are much better using one period ahead forecasts than using 
+predictions to make future predictions, i.e. out of sample predictions. Previously in 
+the validation sample, RMSE was 1.0837, but now using one period ahead forecasts 
+RMSE is 0.1415. This is a big improvement. 
+One Period Ahead Test Sample Forecasts 
+ I repeat the prior analysis and make one period ahead forecasts for the test 
+sample. Model parameters are determin ed only using the training sample. The 
+forecasts are shown in the chart below. 
+
+
+===== PAGE 32 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+32 
+ 
+ 
+Generally, the forecasts look pretty good. RMSE for the test sample is 0.6068. 
+ I estimate the model using training and validation samples. The revised 
+parameters are shown in the figure below. Overall, the parameters are like before. 
+
+
+===== PAGE 33 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+33 
+ 
+ 
+The AR(1) parameter has gone from 0.4796 to 0.4800, the MA(1) parameter changed 
+from -0.7140 to -0.7055, and si gma went from 0.0503 to 0.0427. Thus, the 
+parameters are stable. I show the test sample forecasts and actual values using the 
+model estimated using training and validation samples below. 
+
+
+===== PAGE 34 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+34 
+ 
+ 
+There is not too much difference between the original test sample predictions and 
+the new predictions. RMSE is now 0.6084. 
+ Overall, using one period ahead forecasts based on actual values, instead of 
+using forecasts to make subsequent forecasts, makes more accurate forecasts.   
+Neural Network Analysis 
+ I tr y a different approach. I investigate if neural networks can be used to 
+predict stock market illiquidity. I split the log illiquidity data into training, validation, 
+and testing datasets. To be consistent with my methodology, I use the data without 
+the first observation, January 1926, that was lost when doing first differencing. I use 
+minmax scaling, so the input data into the neural network is between 0 and 1. I use 
+min and max values from the training dataset to scale all datasets. I format the data 
+for Ke ras using a 60 -month window size, i.e. 60 observations at a time go into 
+
+
+===== PAGE 35 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+35 
+ 
+Recurrent Neural Networks (RNN) or LSTM (Long Short -Term Memory) models 
+to predict the next periods log illiquidity. Persistent forecasts where the next periods 
+log illiquidity is equal to the prior period’s log illiquidity are used as a benchmark.  
+Simple RNN Model 
+ I start with a single layered recurrent neural network with 60 time steps, 1 
+feature, 32 nodes in a simple RNN layer with Rectified Linear Unit activation 
+function, a dropout layer with 40% dropout rate, and an output layer with linear 
+activation. I use Adam optimizer and mean squared error (MSE) loss. (Kingma and 
+Ba, 2014) The model architecture is shown below. 
+ 
+I estimate the model using batch size = 36, shuffling, and 200 epochs. I save the best 
+(lowest) validation loss model. I plot the loss by epoch in the plot below. 
+
+
+===== PAGE 36 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+36 
+ 
+ 
+I show mean squared error in the table below. The simple RNN is slightly worse than 
+the persistent forecast model 
+Mean Squared Error 
+  Train Validation Test 
+Persistent 0.0023 0.0009 0.0243 
+Simple RNN 0.0026 0.0084 0.0305 
+I plot the persistent forecasts and the actual forecasts using the test sample in the 
+figure below. The persistent forecasts are close to the actual. 
+
+
+===== PAGE 37 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+37 
+ 
+ 
+ The actual and RNN forecasts are shown in the figure below. The RNN 
+forecasts do not track the actual values as well as the persistent forecasts. 
+
+
+===== PAGE 38 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+38 
+ 
+ 
+LSTM RNN Model 
+ I estimate a LSTM RNN model with one feature, 60 time steps (window size), 
+16 nodes in a single LSTM layer with ReLU activation, no dropout layer, and an 
+output layer with linear output.  (Hochreiter and Schmidhuber, 1997) Originally, I 
+had a dropout layer, but found the model was more accurate using no dropout layer. 
+The model architecture is shown below. 
+
+
+===== PAGE 39 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+39 
+ 
+ 
+I train the model using 36 batch size and 100 epochs. I use AdamW optimizer instead 
+of Adam optimizer with learning rate = 0.0005 and weight decay = 0.0001. AdamW 
+(Loschilov and Hutter, 2019)  More information is available on Keras’ website, 
+https://keras.io/api/optimizers/adamw/ . Loss by epoch is plotted in the figure below. 
+
+
+===== PAGE 40 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+40 
+ 
+ 
+I used the 100 epochs model as the best model. The mean squared error results are 
+reported in the table below. 
+Mean Squared Error 
+  Train Validation Test 
+Persistent 0.0023 0.0009 0.0243 
+Simple RNN 0.0026 0.0084 0.0305 
+LSTM RNN 0.0026 0.0048 0.0296 
+The persistent forecasts perform the best and the LSTM RNN forecasts perform 
+second best. The simple RNN and LSTM RNN models perform about the same in 
+the test data.  
+ I plot the actual and LSTM forecasts in the plot below. Like the simple RNN 
+results, the LSTM forecasts do not track the actual forecasts as well as the persistent 
+forecasts. 
+
+
+===== PAGE 41 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+41 
+ 
+Multi-Layer LSTM Model 
+ I estimate a multi-layered LSTM model. The model has two LSTM layers, the 
+first with 32 units and the second with 16 units. Both LSTM layers have ReLU 
+activation. The output layer has linear activation. The optimizer  is AdamW with 
+learning rate = 0.005 and weight decay = 0.001. The model architecture is shown 
+below. 
+ 
+I show loss by epoch below. 
+
+
+===== PAGE 42 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+42 
+ 
+ 
+The two-layered LSTM model performs marginally better than the single -layered 
+model. MSE values are reported in the table below. 
+Mean Squared Error 
+  Train Validation Test 
+Persistent 0.0023 0.0009 0.0243 
+Simple RNN 0.0026 0.0084 0.0305 
+LSTM RNN (1 Layer) 0.0026 0.0048 0.0296 
+LSTM RNN (2 layers) 0.0022 0.0045 0.0294 
+The forecasts and actual values are displayed in the figure below. 
+
+
+===== PAGE 43 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+43 
+ 
+ 
+Simple RNN with Smaller Window Size 
+ I changed the window size in the simple RNN to 12 and repeated the analysis. 
+I kept everything else the same as before. The loss by epoch is displayed in the figure 
+below. 
+
+
+===== PAGE 44 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+44 
+ 
+ 
+I report the MSE results for the new models below.   
+Mean Squared Error 
+Window Size = 12 
+  Train Validation Test 
+Persistent 0.0024 0.0009 0.0203 
+Simple RNN 0.0025 0.0062 0.0248 
+Window Size = 60 
+  Train Validation Test 
+Persistent 0.0023 0.0009 0.0243 
+Simple RNN 0.0026 0.0084 0.0305 
+LSTM RNN (1 Layer) 0.0026 0.0048 0.0296 
+LSTM RNN (2 layers) 0.0022 0.0045 0.0294 
+Using window size = 12, t he simple RNN still underperforms the persistent 
+forecasts. 
+
+
+===== PAGE 45 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+45 
+ 
+ 
+Reconciling SARIMAX and RNN Models 
+ After consulting with Google AI about why the plots look different and RMSE 
+values are different, I discovered that there are four issues:  
+1. In the SARIMAX section I use RMSE, but in the RNN section I use MSE 
+2. I did not scale the data when estimating the SARIMAX models, but scaled the 
+data when estimating the RNN model (thi s is a common practice in Deep 
+Learning) 
+3. To undo the scaling , I can multiply the MSE valu es by (Max (train) – 
+Min(train)) 
+4. After undoing the min-max scaling, I should take the square root of MSE to 
+get RMSE  
+
+
+===== PAGE 46 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+46 
+ 
+I address these four issues and report the results for the SARIMAX and RNN models 
+below. SARIMAX(1) is fitted using only the training data; SARIMAX (2) is fitted 
+using the training and validation data.  
+Root Mean Squared Error  
+  Train Validation Test 
+SARIMAX (1) 0.2371 0.1415 0.6068 
+SARIMAX (2) 0.2371 0.1413 0.6084 
+Window Size = 12 
+  Train Validation Test 
+Persistent 0.1065 0.0661 0.3098 
+Simple RNN 0.1080 0.1712 0.3422 
+Window Size = 60 
+  Train Validation Test 
+Persistent 0.1034 0.0647 0.3390 
+Simple RNN 0.1113 0.1987 0.3795 
+LSTM RNN (1 Layer) 0.1106 0.1503 0.3736 
+LSTM RNN (2 layers) 0.1013 0.1452 0.3726 
+ 
+Within the training sample the persistent and RNN forecasts outperform the 
+SARIMAX forecasts. In the validation sample, the SARIMAX models sometimes 
+outperform the RNN models. The persistent forecasts are the most accurate within 
+the validation and testing samples. The RNN models outperform the SARIMAX 
+models within the testing sample.  
+ Overall,  the neural network is more accurate within the training and test 
+samples, but the SARIMAX model is more accurate within the validation sample. 
+Although, LSTM validation accuracy is close to the SARIMAX validation accuracy. 
+LSTM RNN model with two hidden layers  outperforms the persistent forecasts in 
+the training sample , but the persistent model has the lowest RMSE within the 
+validation and test samples.    
+Conclusion 
+  Trading in the presence of illiquidity is of worldwide interest to wealth 
+maximizing investors. I construct stock market illiquidity using the  gold standard 
+Amihud (2002) illiquidity measure. Since 1926, stock market illiquidity has dropped 
+
+===== PAGE 47 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+47 
+ 
+substantially. I model stock market illiquidity using SARIMAX and neural network 
+models. Initially, the SARIMAX model performs poorly  when I use out-of-sample 
+forecasts that use future forecasts to make further forecasts . However, SARIMAX 
+becomes more accurate using in -sample one period ahead forecasts. SARIMAX 
+performs better than RNN models in the validation sample . The recurrent neural 
+network models, especially the long short-term memory RNN model, perform much 
+better during the testing sample. Within the validation and test samples, these models 
+perform slightly worse  than persistent forecast model , where the next period’s 
+illiquidity is forecasted to be equal to the current period’s illiquidity. These results 
+show that it is possible to forecast illiquid ity which should help investors to 
+determine the optimal trade execution time. Future work could test structural break 
+models or try to predict the most recent five or ten years, where illiquidity is 
+relatively more stable than over the larger training, validation, and test samples.  
+References 
+Amihud, Yakov, 2002, Illiquidity and stock returns: cross -section and time -series 
+effects, Journal of Financial Markets 5, 31-56. 
+Amihud, Yakov, and Joonki Noh, 2021, Illiquidity and stock returns II: cross-section 
+and time-series effects, Review of Financial Studies 34(4), 2101-2123. 
+Bali, Turan G., Heiner Beckmeyer, Mathis Morke, and Florian Weigert, 2023, 
+Option return predictability with machine learning and big data, Review of 
+Financial Studies 36(9), 3548-3602. 
+Greene, William H., 2008, Econometric Analysis, Sixth edition, Pearson Prentice 
+Hall. 
+Hochreiter, Sepp, and Jurgen Schmidhuber, 1997, Long short-term memory, 
+Neural Computation 9(8), 1735-1780. 
+https://doi.org/10.1162/neco.1997.9.8.1735 
+Katiyar, Saurabh, Reil Abucay, and Chirag Gosar, 2020, Alternative view of 
+equity-market liquidity during COVID-19, Msci.com. Accessed on 
+December 17, 2025 from: www.msci.com/research-and-insights/blog-
+post/alternative-views-of-equity-market-liquidity-during-covid-19 .  
+Kingma, Diedrik P. and Jimmy Ba, 2014, Adam: A method for stochastic 
+optimization, CoRR, https://arxiv.org/abs/1412.6980.  
+
+===== PAGE 48 =====
+James Bulsiewicz 
+Stock Market Illiquidity Analysis 
+CSCI 116 Final Project Report 
+48 
+ 
+Kwiatkowski, D.; Phillips, P. C. B.; Schmidt, P.; Shin, Y . 1992, "Testing the null 
+hypothesis of stationarity against the alternative of a unit root", Journal of 
+Econometrics 54 (1–3), 159–178. doi:10.1016/0304-4076(92)90104-Y 
+Loshchilov, Ilya, and Frank Hutter, 2019, Decoupled weight decay regularization, 
+ICLR, https://arxiv.org/abs/1711.05101. 
+Nau, Robert, 2007, Identifying the numbers of AR or MA terms, Accessed on 
+December 15, 2025 from 
+https://people.duke.edu/~rnau/Decision411_2007/411arim3.htm .   
+Department of Treasury, 2025, U.S. liabilities to foreigners from holdings of U.S. 
+securities, Accessed on December 18, 2025 from 
+https://home.treasury.gov/data/treasury-international-capital-tic-system/us-
+liabilities-to-foreigners-from-holdings-of-us-securities and 
+https://ticdata.treasury.gov/resource-center/data-chart-
+center/tic/Documents/shlhistdat.html . 
+ 

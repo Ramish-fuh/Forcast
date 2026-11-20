@@ -1,0 +1,1266 @@
+===== PAGE 1 =====
+Coffee Prices Structural Time Series Decomposition
+Jonas Heldt
+Harvard University - Extension School: CSCI-116
+Prof. William Yu
+For world market coffee price rallies between 2000 and 2025, this work applies a structural
+time series (STS) decomposition. The output is not tradable insight but explanatory power:
+a score that tells us when a driver story is supported by measured data. Prices are detrended
+and deseasonalized upstream; twelve-month gains in detrended space are then attributed to
+interpretable driver buckets (tightness, ENSO, drought, frost, supply shocks, FX, macro demand,
+interactions) plus a residual for everything unmeasured (including speculative positioning).
+Explainability has two KPIs: an absolute exogenous share (shareabst ) and a net exogenous share
+(sharenett ). shareabst averages 0.660 (Other Mild Arabica) and 0.675 (Robusta), while sharenett
+averages 0.461 and 0.431, respectively.
+During joint rally months (twelve-month gain ≥25% in detrended space, co-move filtered),
+mean net share is 0.395 (Other Mild Arabica) and 0.495 (Robusta). The largest joint episode
+in the 2015–2025 window (2024-08–2025-03) remains residual-heavy at the peak months,
+which signals missing drivers rather than a single dominant measurable shock. A tightness-rule
+baseline achieves RMSE 0.289/0.288 (Other Mild Arabica/Robusta; 2015–2025), while STS
+achieves 1.256/1.484 but produces a stable post-mortem accounting.
+Keywords:coffee, soft commodities, structural time series, decomposition, ENSO, stock-to-use
+1) Introduction
+1.1 Research question & Motivation
+Research questionHow much of coffee price rallies can
+be explained by selected drivers: fundamentals, ENSO and
+regional climate proxies, inventories, and FX—before invoking
+“speculation”?
+MotivationSome say coffee is the fundament of Western
+civilisation. This may not be historically accurate but true for
+many. During the past five years price rallies of the soft com-
+modity turned morning routines into some luxury consumption.
+In theFinancial Times, Giuseppe Lavazza - the godfather of
+baristas - oracled that“80% is speculation, especially hedge
+funds”(Savage, 2025, para. 1). This might have prevented
+street riots by caffeine dealers (and drinkers) against all kinds
+of bosses in 2025.
+Reuters, by contrast, framedclimateas the most photogenic
+suspect: it poses “larger risk” and caused shortages due to “ex-
+cess rain” in El Niño and La Niña (Teixeira, 2023, paras. 1, 3).
+These names might also need some proper introduction. They
+are the warm and cold phases of the El Niño–Southern Oscilla-
+tion (ENSO), a coupled ocean–atmosphere mode in the tropical
+Pacific with globally relevant impact (Trenberth, 1997; Wolter &
+Timlin, 2011). ENSO shifts rainfall and temperature patterns at
+seasonal scales; major coffee origins such as Brazil and Vietnam
+sit in that footprint, although the sign and timing differ by region,
+variety and growing stage. ENSO was therefore a plausible first
+lead to follow in this case but turned out to be only a subplot of
+the story and data forensics.
+1.2 Scope
+Scope
+• Find an explantion for the coffee price rallies since 2020
+and scientific evidence. Start in the 1990s.
+• Build a reproducible monthly dataset with a single canon-
+ical rally definition (twelve-month gain ≥25% in de-
+trended space from 2000–2025, joint and co-move fil-
+tered).
+• Quantify how explainable rally months and rally episodes
+are viashare abst andshare nett .
+• Produce analyst-grade rally post-mortems as additive
+driver contributions in log-return space, with explicit
+residual reporting.
+Operational definition (what counts as a rally).Let pt be
+the monthly price level, and yt =log(p t ). Let yad jt be the de-
+trended, deseasonalized log price defined inSection 2.2. Define
+the 12-month detrended log return and gain:
+r(12)t,ad j =y ad jt −y ad jt−12 ,g (12)t,ad j =exp(r (12)t,ad j)−1.
+A month is arally monthif g(12)t,ad j ≥0.25 (a ≥25% gain over 12
+months in detrended space)for bothArabica and Robusta, and
+
+===== PAGE 2 =====
+2COFFEE PRICES STS DECOMPOSITION
+only when the two series co-move (9-month rolling correlation
+of 1-monthdetrendedlog returns ≥0.30 ). Arally episodeis a
+stitched run of rally months on a single joint timeline, allowing
+gaps of up to five months between rally months; each episode
+has a peak month (the max g(12)t,ad j within the run, per variety).
+Because the label uses a trailing 12-month window, an episode
+can persist even if month-to-month price changes flatten; the
+unit is “still ≥25% versus twelve months ago,” not “still rising
+this month.” This episode construction matches how market
+narratives are typically told (“the 2014 rally,” not “that one
+month”) while remaining deterministic and easy to audit.
+Figure 1.Monthly benchmark prices (US cents per pound) with rally episodes
+shaded. Shading marks episode windows on a single joint rally timeline (no parallel
+episodes).
+1.3 Context: fundamentals, climate, and financial flows
+The “fundamentals versus speculation” debate is dominated
+by information about future supply–demand balance and inven-
+tory value rather than by pure risk-premium variation (Han et
+al., 2025). Empirically, financialization and flow effects can
+matter for comovement and risk transfer (Cheng et al., 2015;
+Tang & Xiong, 2012), but evidence for a dominant, universal
+“speculation causes prices” mechanism is mixed and commodity-
+specific (Irwin & Sanders, 2012). This motivates a conservative
+framing in this project: quantify what measured fundamentals
+and climate can account for in the fitted decomposition, and
+treat the residual as the explicit space where missing drivers—
+including speculative positioning—may live.
+1.4 Roadmap
+Section 2describes data sources and scientific provenance
+(USDA/FAO, NOAA ENSO indices, NASA reanalysis-derived
+proxies, ICE inventories, and FX).Section 3defines the target,
+factor construction, and leakage prevention.Section 4provides
+EDA, including Arabica–Robusta co-movement and a preview
+of rally “explainability” using the explanatory-power outputs.
+Sections 5–6present the baseline and STS model and the val-
+idation design.Sections 7–8report results and interpret them
+in the context of Lavazza’s claim.Sections 9–10conclude
+and propose the next measurement steps (positioning data and
+higher-resolution satellite proxies).
+2) Data
+2.1 Data sources and selection criteria
+This report prioritizes sources that are reputable, long-
+running, and reproducible without privileged access. Monthly
+coffee price series are obtained via FRED (Federal Reserve
+Bank of St. Louis, n.d.). Global fundamentals (production, con-
+sumption, and stocks) are obtained from the USDA Production,
+Supply and Distribution (PSD) database and cross-checked with
+FAOSTAT (Food and Agriculture Organization of the United
+Nations, n.d.; U.S. Department of Agriculture, Foreign Agricul-
+tural Service, n.d.). Climate enters in two layers: a global ENSO
+index using the multivariate ENSO index (MEI.v2) and gridded
+meteorological variables accessed through NASA POWER (Na-
+tional Aeronautics and Space Administration, Langley Research
+Center, n.d.; NOAA Physical Sciences Laboratory, n.d.; Wolter
+& Timlin, 2011). Where available, I also use ICE exchange-
+certified inventories as a market-adjacent proxy for deliverable
+supply (Intercontinental Exchange, n.d.).
+The benchmark-price analysis window is 2000-01 through
+2025-06 at monthly frequency. Monthly is not chosen for ele-
+gance; it is chosen because prices are observed monthly with
+high reliability and the rally definition is explicitly a joint twelve-
+month move in detrended space. The tradeoff is that key fun-
+damentals are annual and must be mapped to months, which I
+treat as a modeling constraint rather than papering over with
+aggressive interpolation.
+This project uses aggregated, macro, climate, and commodity
+market series and does not process personal data.
+Figure 2.Engineering diagnostic of annual inputs used in the pipeline (derived
+indices, not raw “fundamentals”). The panels summarize: a world shortage index,
+ENSO intensity (annual |MEI| peak), a PSD-based demand factor, and the max rally
+gain across countries. The point is scale and stepwise behavior: annual signals move
+in discrete jumps and therefore act as regime context rather than month-level triggers.
+
+===== PAGE 3 =====
+COFFEE PRICES STS DECOMPOSITION3
+2.2 Coffee prices and the modeling target
+Monthly coffee price series by variety (Other Mild Arabica
+and Robusta) are sourced via FRED and are quoted in US cents
+per pound. Let pt denote the price level at month t, and define
+log price as yt =log(p t ). The rally label and episodes use the
+twelve-month detrended log return r(12)t,ad j and gain g(12)t,ad j defined
+inSection 1.2. Working in log space turns multi-period returns
+into simple differences.
+Operationally, latent trend and seasonality are removed be-
+fore fitting the decomposition to the adjusted series:
+yad jt =y t −ˆµt − ˆγt .
+If the model decomposes yad jt into additive components, then
+the twelve-month return in adjusted space, r(12)t,ad j =y ad jt −y ad jt−12,
+decomposes into twelve-month differences of those components,
+which is the unit used for attribution in this report. Practically,
+this strips slow price-level drift (including inflation) and sea-
+sonal patterns from the target so the model focuses on deviations
+rather than general level shifts.
+Detrending diagnostics are written as a reproducible run arti-
+fact. For this run (2000–2025), it reports ADF p-values 0.034
+(Other Mild Arabica) and 0.021 (Robusta), standard deviations
+0.283 and 0.312, and month-of-year means near zero (to round-
+ing). These are treated as practical checks that the adjusted
+series is not dominated by latent trend or seasonality, not as a
+strong stationarity claim.
+2.3 Fundamentals (USDA PSD): supply, demand, and stocks
+The fundamentals backbone is the USDA database, which
+provides annual production, consumption, and stocks series.
+The central derived signal used in this report is stock-to-use, a
+compact measure of balance-sheet slack:
+STUy = stocksyusey ,
+where y indexes years. In the pipeline, stocksy are ending
+stocks and usey is annual implied use, usey =production y +
+beginning stocksy −ending stocks y, with PSD domestic con-
+sumption retained as an audit series. Lower stock-to-use implies
+a tighter market. Throughout this report, STU is reported as
+a ratio (stocks/use), not as months of inventory cover. Over
+1990–2025, the resulting world stock-to-use proxy ranges from
+0.12 to 0.46 (median 0.24).
+Two practical issues matter for credibility. First, agricultural
+databases often use commodity-specific units (e.g., “1,000 60-
+kg bags”), so I normalize the series into coherent physical units
+before constructing tightness measures. Second, PSD funda-
+mentals are annual while the price target is monthly; I therefore
+step-map annual values to months rather than pretending to
+observe intra-year fundamentals that are not actually measured.
+Timing assumption.To reduce look-ahead when mapping
+annual series to months, the pipeline assigns calendar-year
+months t∈y the prior year’s fundamentals (y−1 ). I therefore
+interpret stock-to-use as slow-moving balance-sheet context
+in the decomposition, not as a literal month-level nowcast of
+tightness.
+2.4 FAOSTAT (production) and statistical provenance
+FAOSTAT aggregates official country submissions and har-
+monizes definitions across countries and years (Food and Agri-
+culture Organization of the United Nations, n.d.). For coffee, it
+provides annual production totals that can be used to compute
+anomalies and cross-check PSD. Like all national-accounts-
+style datasets, FAOSTAT is subject to revisions, definitional
+changes, and reporting lags; this motivates conservative claims
+and explicit uncertainty in interpretation.
+2.5 ENSO signal (MEI.v2) and climate teleconnections
+Rather than attempting to model regional meteorology di-
+rectly, I use a standard ENSO summary index: the multivariate
+ENSO index (MEI), Version 2 (NOAA Physical Sciences Labo-
+ratory, n.d.; Wolter & Timlin, 2011). ENSO is a coupled ocean–
+atmosphere mode in the tropical Pacific that shifts rainfall and
+temperature patterns at seasonal scales, with globally relevant
+teleconnections (Trenberth, 1997). MEI is intentionally not
+“just sea-surface temperature.” It is a multivariate index that
+combines several observed anomalies in the tropical Pacific
+climate system (e.g., pressure, winds, sea-surface temperature,
+air temperature, and cloudiness) into a single monthly indicator,
+designed to track the evolving ENSO state.
+Sign convention:positive MEI corresponds to El Niño con-
+ditions, negative MEI to La Niña. I use a three-month rolling
+mean to match ENSO’s seasonal persistence and reduce month-
+to-month noise. This choice is defensible but not magical. MEI
+is a stable, well-studied “ENSO dial,” and it is available with
+long historical coverage. At the same time, it is a coarse proxy
+for coffee-relevant weather at the farm scale. A strong ENSO
+state can increase the odds of regional drought or flooding; it
+does not specify the exact timing, location, or threshold cross-
+ings that ultimately matter for yield and quality. For that reason,
+I treat MEI as one driver in a broader system rather than as a
+standalone explanation.
+2.6 NASA POWER (reanalysis-derived climate proxies)
+NASA POWER provides meteorological variables via a pub-
+lic API and long-horizon coverage via gridded products rather
+than sparse station networks. Practically, this means the data
+behaves like a consistent “regional weather proxy,” not like a cal-
+ibrated sensor installed in a specific coffee farm. The advantage
+is reproducibility and coverage; the cost is local fidelity.
+The gridded fields distributed through POWER are informed
+by modern reanalysis and assimilation systems that blend physi-
+cal models with satellite and in situ observations (e.g., MERRA-
+2; Gelaro et al., 2017).
+
+===== PAGE 4 =====
+4COFFEE PRICES STS DECOMPOSITION
+I query a set of lat/lon points chosen to represent major coffee
+regions and aggregate daily variables to monthly indices. Two
+stress proxies are constructed. First, a frost proxy based on
+daily minimum temperatures crossing a threshold, aggregated
+to monthly counts or degree-day style measures and then con-
+verted to a month-of-year anomaly z-score so the model reacts
+to unusual cold events rather than rediscovering winter. Second,
+a drought proxy based on precipitation anomalies standardized
+by month-of-year over a reference climatology window aligned
+to the training period (1990–2014) and then smoothed with a
+three-month rolling mean ( drought_index_3m) to better
+reflect accumulated moisture stress. Conceptually, this mirrors
+the logic of the standardized precipitation index (SPI), which
+is designed to make precipitation deficits comparable across
+seasons and climates (McKee et al., 1993).
+These are proxies, so interpretation is deliberately conser-
+vative. A positive drought index in this report means “drier-
+than-normal conditions in a region-proxy sense,” not a causal
+measurement of farm-level water stress, and not a guarantee of
+yield loss.
+2.7 ICE inventories
+ICE-certified stocks provide a transparent measure of
+exchange-deliverable inventory for coffee contracts. The se-
+ries used here is ICE Futures U.S. Coffee C (“KC”) certified
+stocks, which are Arabica deliverables and therefore not a direct
+Robusta inventory measure. I still include an inventories proxy
+in both models as a market-adjacent tightness indicator because
+inventories, substitution, and financing conditions can transmit
+across benchmarks. For Robusta in particular, the coefficient
+should be read as a conditional correlation and a cross-market
+signal, not as a literal “deliverable Robusta stocks” channel.
+2.8 EUMETSAT
+EUMETSAT-derived predictors are not used in the current
+report. They are listed in Future Work (§10) as a priority mea-
+surement upgrade to move from coarse climate proxies toward
+belt-resolution event attribution.
+3) Preprocessing and Feature Engineering
+3.1 Time alignment and leakage prevention
+Time-series work fails quietly when features leak information
+from the future or when definitions shift between training and
+evaluation windows. To keep the pipeline honest, I align all
+series to month-start timestamps over a single modeling window
+(2000-01 to 2025-06) and apply leakage-free standardization
+calibrated strictly on the pre-2015 calibration baseline (1990–
+2014; Hyndman & Athanasopoulos, 2021). For any standard-
+ized factorx t, the z-score is:
+zt = xt −µ trainσtrain ,(µ train,σ train)estimated on 1990–2014 only.
+Table 1
+Driver Directionality and Sign Conventions
+Bucket Driver Positive value means Prior sign
+Tightnessstock_to_uselooser balance sheet
+(more stocks per use)
+−
+Tightnessice_tightness_zlower ICE certified
+stocks (tighter at the
+margin)
++
+Macro demandmacro_demandabove-trend world use
+(annual factor)
++
+ENSOmei_3m_zEl Niño regime (vs
+La Niña)
+mixed
+Frostfrost_anom_zunusually cold month
+(frost stress proxy)
++
+Droughtdrought_index_3m3-month mean
+drier-than-normal
+conditions
++
+Supply shockssupply_shock_indexsupply shortfall
+pressure (tightening)
++
+FXfx_index+
+fx_*_per_usd_dlog_z
+USD strengthening /
+producer-currency
+depreciation
+(standardized 1-month
+log return)
+−
+Table 1. Priors are sanity checks for interpretation.
+To make the safeguards concrete, the pipeline enforces five
+controls:
+(i)pre-evaluation standardization (1990–2014) for every z-
+scored driver and interaction,
+(ii)month-of-year climate anomalies computed on a fixed
+climatology window (1990–2014) and applied consistently,
+(iii)annual-to-monthly mapping with an explicit one-year
+lag (calendar yearyuses annual inputs fory−1),
+(iv)target construction before any date filtering (so yt−12
+always refers to strictly prior months), and
+(v)explicit missing-data behavior (ICE gaps are preserved
+and tracked via a coverage indicator rather than forward-filled).
+3.2 Rally labels and episodes (canonical definition)
+Using the rally definition inSection 1.2, I derive the super-
+vised label directly from prices: each month is marked as a rally
+month if the twelve-month detrended gain exceeds the threshold
+(joint across varieties, co-move filtered), and rally months are
+stitched into rally episodes allowing short gaps between rally
+months, with a peak month defined by the maximal twelve-
+month detrended gain within the run (per variety).
+3.3 Driver construction
+The modeling panel is designed to support analyst commu-
+nication, so the drivers are bucketed into a small set rather
+than a long list of fragile features.Table 1documents the sign
+conventions used throughout: what a positive value means for
+each driver and the expected prior direction of price pressure.
+Tightness enters primarily through stock-to-use (annual
+PSD fundamentals step-mapped to months), augmented by an
+
+===== PAGE 5 =====
+COFFEE PRICES STS DECOMPOSITION5
+inventories-based tightness proxy derived from ICE certified
+stocks when coverage exists (Intercontinental Exchange, n.d.;
+U.S. Department of Agriculture, Foreign Agricultural Service,
+n.d.). Macro demand enters through a PSD-derived annual
+demand factor that is step-mapped to months and intended to
+capture slow-moving demand pressure rather than month-to-
+month noise. ENSO enters through MEI, aggregated to a sea-
+sonal scale and standardized on the training window (NOAA
+Physical Sciences Laboratory, n.d.; Wolter & Timlin, 2011).
+Demand factor audit.The annual demand factor is built
+from PSD world implied use (Uy) aggregated to a world total,
+where Uy =production y +beginning stocks y −ending stocks y.
+In log space, I fit a simple autoregressive trend on the training
+history (OLS of logUy on y and logUy−1), define the demand
+anomaly as the residuallogUy − \logUy, and z-score that residual
+using the 1990–2014 calibration window before step-mapping
+it to months (with the same one-year lag as other annual in-
+puts). PSD domestic consumption is retained as an audit series;
+it shows a definitional break around 2002, but the modelling
+factor does not rely on it. In this run, demand_factor_z
+ranges from -2.85 to 1.57 (1990–2025) and is interpreted as
+slow background context rather than a month-level trigger.
+Concretely, the ENSO signal uses a three-month rolling mean
+and a leakage-free z-score:
+MEI(3)t = 13 2∑k=0MEIt−k ,MEI (3,z)t =z(MEI (3)t ).
+Climate shocks enter through two reanalysis-derived prox-
+ies from NASA POWER: a frost anomaly measure designed
+to isolate unusual cold events from seasonal baselines, and a
+drought index designed to reflect precipitation deficits relative
+to a climatology window (McKee et al., 1993; National Aero-
+nautics and Space Administration, Langley Research Center,
+n.d.). Supply-side stress also enters through a shortage-style in-
+dex derived from annual production anomalies aggregated with
+production-share weights and then mapped to months (Food and
+Agriculture Organization of the United Nations, n.d.; U.S. De-
+partment of Agriculture, Foreign Agricultural Service, n.d.). FX
+enters through a broad USD index return factor plus producer-
+country exchange-rate returns (per USD), all standardized on
+the training window (Federal Reserve Bank of St. Louis, n.d.).
+This design is deliberate: in monthly macro data, trade-policy
+shocks such as tariffs are often measured most cleanly through
+currency moves and pass-through rather than through a single
+“tariff” series, so the FX bucket is the right home for a tariff
+narrative when it is present.
+Finally, I add interaction terms between tightness and se-
+lected shocks to represent a commercial intuition: when the
+balance sheet is tight, shocks tend to amplify rather than dissi-
+pate. In symbols, an interaction takes the form z(z(tightnesst )·
+z(shockt )), which avoids mechanically inducing near-perfect
+correlations between an interaction term and its components.
+Table 2
+Robusta vs. Other Mild Arabica Correlation (2000–2025)
+Metric N (months) Pearson corr
+Price level (price) 306 0.854988
+Log price (log_price) 306 0.908103
+1-month detrended log (diff(log_price_adj)) 305 0.628268
+12-month gain (gain_12m, detrended) 294 0.600861
+Table 2. Levels are strongly correlated, while short-horizon returns are less so. The
+twelve-month gain correlation (0.601) indicates that large multi-month moves often
+co-occur, but not reliably enough to treat the markets as interchangeable.
+3.4 Contracts and reproducibility
+Every canonical table is validated by a schema contract (re-
+quired columns, uniqueness, sorting, and date normalization).
+This turns the dataset into an explicit interface between pipeline
+steps and prevents silent drift.
+One concrete example: the annual country-year inputs table
+can contain multiple rally episodes per year (the same country
+can experience more than one rally window).A contract that
+assumed uniqueness at country-year failed inRUNWAY2,
+and the fix was to include an explicit episode identifier in the
+uniqueness key.This is the kind of failure that is easy to miss in
+ad-hoc notebooks and hard to recover from once it contaminates
+downstream attribution.
+Artifacts for the currentRUNWAY3are hash-identified (driver
+definition IDs and STS spec IDs) so that results can be traced to
+exact transformations and model configurations.
+4) Exploratory Analysis (EDA)
+EDA is intentionally narrow. Its job is to justify modeling
+choices and calibrate expectations: what should be explainable
+with the chosen driver set, and what will likely remain in the
+residual. I focus on three questions:
+(i)do Arabica and Robusta move together (so results should
+be pooled, not compared),
+(ii)do candidate drivers behave like plausible “setup” vari-
+ables rather than noisy triggers, and
+(iii)how correlated are drivers (so attribution should be iso-
+lated or bucketed).
+4.1 Arabica–Robusta co-movement (correlation)
+Coffee is not one market, but the benchmark series share
+regimes.Table 2summarizes Pearson correlations (2000–2025)
+after aligning to months where both series are available.
+4.2 Explainability preview
+Because the core is explanatory power, it helps to pre-
+view what the KPIs mean before diving into model mechan-
+ics. shareabs summarizes how much movement magnitude is
+allocated to measured buckets; sharenet summarizes how much
+of the signed direction is allocated once cancellations across
+
+===== PAGE 6 =====
+6COFFEE PRICES STS DECOMPOSITION
+Table 3
+Episode-Level Explainability Examples at the Episode Peak
+Month
+Episode (peak
+month)
+Peak gain (detrended)share abs sharenet Top 3
+exogenous
+buckets
+(∑shareabs)
+Robusta
+(2011-06)
+45.5% 36.7% 13.0% ENSO, Macro
+demand,
+Drought
+(34.8%)
+Robusta
+(2024-09)
+85.6% 45.7% 22.6% ENSO,
+Interactions,
+Drought
+(39.8%)
+Robusta
+(2021-12)
+48.3% 30.2% 21.7% FX, Drought,
+ENSO
+(27.3%)
+Other Mild
+Arabica
+(2011-01)
+58.6% 86.8% 80.6% ENSO,
+Tightness,
+Interactions
+(68.5%)
+Other Mild
+Arabica
+(2025-02)
+87.1% 56.4% 51.1% ENSO, FX,
+Interactions
+(52.0%)
+Other Mild
+Arabica
+(2021-11)
+63.9% 28.9% 18.1% Supply shocks,
+Tightness,
+ENSO
+(21.0%)
+Table 3. Shares are reported at the episode peak month. The top 3 exogenous buckets
+are ranked by absolute contribution magnitude. ∑shareabs is the sum of the three
+buckets’ absolute shares using the same denominator as shareabs (total absolute con-
+tribution across exogenous buckets and residual).
+buckets are allowed. These are accounting shares of the fit-
+ted decomposition.Section 7.2reports the headline summary
+statistics; here the goal is to show the range at the episode level.
+Episode-level examples make the range concrete (shares re-
+ported at the episode peak month; “dominant bucket” is the
+largest exogenous bucket by absolute contribution)
+4.3 High-signal driver snapshots (inputs)
+These plots serve two purposes. First, they show scale, persis-
+tence, and event-like behavior in the raw inputs (what the proxy
+“looks like”). Second, they highlight a practical limitation: some
+inputs are annual or regional proxies, while the target is monthly
+global benchmark prices. In the modelling panel, climate stress
+enters as standardized features and (for frost and drought) is
+computed as variety-weighted indices across major origins (Ta-
+ble 1). The plots below therefore show the same standardized
+series used in the STS model, which avoids definition drift
+between the text, the figures, and the attribution outputs.
+Figure 3.This series operationalizes balance-sheet tightness at monthly frequency
+by mapping annual fundamentals into a stable proxy. Periods of sustained tightness
+line up with several rally regimes, which supports using tightness as a baseline
+screen rather than a fragile “alpha signal.” The limitation is resolution: because the
+underlying fundamentals are annual, this variable captures structural pressure, not
+the exact month a rally starts.
+Figure 4.ICE inventories provide a market-adjacent measure of deliverable supply
+and respond at higher frequency than USDA balance-sheet series. When this series
+compresses, it is consistent with near-term availability constraints that can amplify
+price sensitivity to new information. Gaps indicate missing coverage (no forward
+fill). For interpretation, this is a proxy: it captures exchange deliverables, not total
+private stocks, so it should be read as “tightness at the margin,” not a full inventory
+census.
+5) Modeling Approach
+5.1 Baseline
+The baseline is a deliberately simple rule that a market ana-
+lyst can explain on one slide. It is designed as a high-recall rally
+screen and a sanity check against overfitting.
+Figure 5.This plot shows the global ENSO state as a standardized anomaly series,
+which is useful because it is slow-moving, well-measured, and comparable across
+decades. ENSO phases span multiple seasons, so they are plausible “setup” variables
+for agricultural supply risk rather than single-month triggers. In the model, the right
+question is not “does ENSO predict price,” but “does an ENSO regime meaningfully
+account for some fraction of rally-period movement once tightness and other controls
+are included?”
+
+===== PAGE 7 =====
+COFFEE PRICES STS DECOMPOSITION7
+Figure 6.Frost stress is event-like: long stretches near zero punctuated by sharp
+spikes in the anomaly z-score. That shape is exactly why this proxy is valuable for
+post-mortem attribution (it can “light up” when rare cold events occur), but also why
+it is hard to use for stable forecasting. A practical reading is: when frost spikes
+coincide with rally episodes, we have at least one concrete mechanism to test
+Figure 7.This series summarizes moisture stress anomalies using a three-month
+rolling mean drought index (drought_index_3m). Sustained positive periods
+provide a plausible channel for yield and quality impacts that operate with lags (trees
+do not respond on a trader’s timetable). The interpretation constraint is that this is
+still coarse: a single extreme event can matter more than an average anomaly, so a
+“flat” drought index during a rally does not rule out weather stress.
+Figure 8.Coffee is priced globally, but the unit of account matters: USD strength
+can shift local-currency incentives for producers and buyers and change global risk
+appetite. The model uses the one-month log return of a broad USD index as a macro
+control so regime shifts in the dollar are less likely to be misattributed to climate or
+fundamentals.
+Figure 9.This factor aggregates macro demand conditions into a standardized series
+to keep the model interpretable without adding dozens of correlated macro inputs. In
+calm periods it tends to behave like a slow-moving background term, but during
+regime shifts it can contribute meaningfully to the sign of net moves. The practical
+use is diagnostic: if rallies show low explained share even when demand conditions
+are extreme, the missing story is unlikely to be “macro demand alone.”
+Figure 10.The correlation structure shows where attribution is inherently fragile:
+strongly correlated drivers cannot both receive clean, independent “credit” for a rally.
+This motivates bucketed attribution (tightness, ENSO, drought/frost, FX, macro)
+rather than over-interpreting individual coefficients. Operationally, this is how we
+keep the narrative honest: we allow the model to attribute in groups when the data do
+not support fine-grained separation.
+Figure 11. The Robusta correlation map differs in meaningful ways from
+Arabica, which is one reason this report estimates models by variety instead of
+forcing a pooled specification.Some drivers that look separable in one market
+become entangled in the other, changing what “credible attribution” can mean. The
+implication is practical: we should expect different failure modes (and different
+residual stories) across the two benchmark series.
+
+===== PAGE 8 =====
+8COFFEE PRICES STS DECOMPOSITION
+Define a tightness score Tt (default: Tt =−STU t). Calibrate
+a per-variety threshold τ on the training window to optimize a
+classification objective (F1). Then:
+drallyt =1[T t ≥τ].
+For expected magnitude, fit a linear mapping on the training
+window:
+bg(12)t,ad j =clip(a+bT t ,0,g max).
+5.2 STS as a strong default for auditable decomposition
+Structural time series (STS) models are state-space mod-
+els that produce an auditable decomposition of a time series
+into interpretable terms: a level/intercept, the contribution of
+exogenous covariates, and an irregular component (Durbin &
+Koopman, 2012; Harvey, 1990).
+Methodologically, the model is estimated by maximum likeli-
+hood in a state-space setting, using Kalman filtering and smooth-
+ing to infer latent components (Kalman, 1960). Practically, that
+means the decomposition is not a post-hoc narrative; it is im-
+plied by the fitted model and can be validated by reconstruction
+checks.
+5.3 STS specification
+Let yt =log(p t ) be log price to constructs a detrended, de-
+seasonalized target:
+yad jt =y t −ˆµt − ˆγt ,
+where ˆµt and ˆγt are estimated from a trend+seasonality model
+fitted toy t (seeSection 2.2). The STS model is then:
+yad jt =µ+β ⊤xt +ε t ,
+where µ is a fixed intercept, xt is the vector of standardized
+exogenous drivers (tightness, ENSO, climate proxies, invento-
+ries, FX, macro demand, and interactions), and εt is an irregular
+component. I estimate the model separately by variety, because
+driver dynamics plausibly differ across benchmarks. Coefficient
+signs are interpreted relative to the sign conventions inTable 1.
+The assumptions are explicit because the failure modes are
+predictable. The accounting is additive in log space, but percent
+contributions are nonlinear after exponentiation. Exogenous
+effects are modeled as linear in standardized drivers, which can
+miss threshold behavior (e.g., “one frost night” versus “a cold
+season”). Drivers are treated as exogenous controls even though
+feedback loops exist (prices affect inventories and behavior). Fi-
+nally, monthly aggregation and annual step-mapping blur within-
+season dynamics, so omitted variables and regime changes can
+be absorbed into the detrending step and the residual.
+Table 4
+STS specification box (canonical run)
+Item Choice
+Enginestatsmodelsunobserved-components state-space model
+(UnobservedComponents); estimated by maximum
+likelihood via Kalman filtering/smoothing.
+Trend None inside the STS (target detrended first; fixed intercept).
+Seasonality None inside the STS (target deseasonalized first).
+Regression Fixed coefficientsβon 21 exogenous drivers (8 buckets + 3
+interaction terms; FX bucket includes USD + producer-country FX
+returns).
+Optimization Powell optimizer (maxiter = 2000).
+Artifacts Full-sample decomposition specsts_8cdee065892d; strict
+train/eval specsts_595ed042cca6.
+Table 4. The full-sample spec is used for post-mortem attribution on the detrended se-
+ries (2000–2025). The strict spec is used only for out-of-sample predictive diagnostics
+(fit on 2000–2014; dynamic forecasts on 2015–2025) and is not used for attribution.
+5.4 Rally decomposition / attribution
+Because STS components are additive in log space, the
+twelve-month return on the detrended series decomposes as
+an accounting identity. Define the twelve-month difference
+operator∆ (12)zt =z t −z t−12. Then:
+r(12)t,ad j =∆ (12)(β⊤xt ) +∆(12)εt ,
+where the intercept drops out under differencing and there is
+no latent seasonal component. Drivers are grouped into buckets
+(tightness, ENSO, frost, drought, supply shocks, FX, macro
+demand, interactions). For each bucket b, we compute a twelve-
+month contribution c(12)b,t in log-return points. Contributions sum
+(up to numerical tolerance) to the realizedr (12)t,ad j.
+Converting back to percent.In RUNW AY3, rally months
+are defined in detrended space, so the reported gain is g(12)t,ad j =
+exp(r(12)t,ad j)−1 . Raw gains from yt are used only for context
+plots, not for rally thresholding or attribution.
+We keep attribution in log-return points to preserve addi-
+tivity; percent decomposition is reported cautiously (because
+exponentiation is nonlinear).
+5.5 Explanatory-power KPIs
+Let the exogenous buckets be B. Let c(12)resid,t denote the resid-
+ual contribution. We summarize explainability with two KPI
+scores.
+Absolute shareanswers:how much movement magnitude is
+accounted for by measured buckets?
+Net shareanswers:how much of the signed direction is
+accounted for, after cancellations?
+Absolute explanatory share (movement magnitude).
+shareabst = ∑b∈B
+c(12)b,t 
+∑b∈B
+c(12)b,t  + c(12)resid,t .
+
+===== PAGE 9 =====
+COFFEE PRICES STS DECOMPOSITION9
+Net explanatory share (signed direction).
+sharenett =
+∑b∈B c(12)b,t ∑b∈B c(12)b,t  + c(12)resid,t .
+Interpretation: shareabst measures how much of the move-
+ment magnitude is attributed to concrete drivers; sharenett mea-
+sures how much of the signed net move is attributed to concrete
+drivers (penalizing offsetting exogenous effects).
+6) Validation Design
+6.1 Splits and strictness
+I use a strict time-based split between training and evaluation
+to avoid any hindsight bias. For model fitting and baseline
+calibration, thetraining windowis 2000-01 through 2014-12
+(monthly window). Some inputs use a longer reference base-
+line (e.g., climate anomalies use a 1990–2014 month-of-year
+climatology, and a few annual calibrations use longer history
+where available), but all scaling parameters are fixed before
+2015 and then held fixed in evaluation. Theevaluation window
+is 2015-01 through 2025-06. All model parameters (and scaling
+for standardized inputs) are fit on the training period and then
+held fixed when evaluating on 2015–2025. This ensures that
+the baseline and STS models are compared fairly on truly out-
+of-sample rally predictions using the same rally definition and
+twelve-month detrended gain calculation. Annual fundamentals
+and annual macro factors are step-mapped to months and inter-
+preted as slow regime context; this report does not treat them as
+real-time signals observed within the calendar year.
+6.2 Metrics
+The evaluation metrics are chosen to match the product goal.
+For the baseline, forecasting-style metrics are guardrails: mag-
+nitude accuracy is measured by the RMSE between predicted
+and realized twelve-month detrended gain (bg(12)t,ad j versus g(12)t,ad j),
+and rally detection is summarized via precision, recall, and F1.
+To make RMSE magnitudes interpretable,Table 5reports the
+scale of the twelve-month targets in the evaluation window.
+For the STS model, forecasting errors are reported primar-
+ily in log space (twelve-month detrended log return and log
+price), with gain-space errors kept as a secondary diagnostic
+because the exponential transform can amplify errors. The key
+validity check is accounting: summed component contributions
+should reconstruct the detrended twelve-month log return r(12)t,ad j
+to within numerical tolerance. As diagnostics, I inspect residual
+behavior (e.g., autocorrelation).
+For the core explanatory layer, I evaluate the distribution of
+shareabst and sharenett overall and conditional on rally months,
+and I compute episode-level KPIs at peak months to answer
+the stakeholder question directly: “when the market moved the
+Table 5
+Scale of twelve-month targets in the evaluation window (2015–
+2025)
+Variety Metric Mean Median P95 Max
+Other Mild Arabicag (12)ad j (gain, %) 3.6 -3.3 60.7 87.1
+Other Mild Arabicar (12)ad j (log) 0.002 -0.033 0.474 0.627
+Robustag (12)ad j (gain, %) 6.1 -2.7 59.4 85.6
+Robustar (12)ad j (log) 0.027 -0.027 0.466 0.619
+Table 5. Targets are computed on the detrended monthly series and filtered to
+the strict evaluation window 2015-01 through 2025-06 (126 months per series).
+g(12)ad j is percent gain in detrended space; r(12)ad j is the twelve-month detrended log
+return.
+Table 6
+Reconstruction check:| ∑contrib(12)t −r (12)t,ad j|(by split)
+Variety Split Mean Median P95 Max
+Other Mild Arabica train 2.56e-13 5.55e-17 1.11e-16 4.30e-11
+Other Mild Arabica eval 5.09e-17 5.55e-17 1.11e-16 2.22e-16
+Robusta train 4.56e-13 5.55e-17 1.11e-16 7.67e-11
+Robusta eval 5.04e-17 5.55e-17 1.11e-16 2.78e-16
+Table 6. Values are absolute reconstruction errors in log-return points. Errors
+are at floating-point tolerance (max 7.67×10 −11 in train), which confirms that
+the reported bucket contributions form an additive accounting identity for the
+detrended twelve-month return.
+most, did we have a concrete driver story (e.g. climate), or did
+the move live in residual (e.g. speculation)?”
+6.3 Controls against leakage and silent breakage
+In addition to the train/test split, I make the failure modes
+explicit and block them systematically:
+(i)annual release timing: annual fundamentals and macro
+factors are lagged one year when mapped to months and treated
+as slow regime context (not a real-time nowcast),
+(ii)climatology baselines: climate anomalies are computed
+relative to a fixed month-of-year reference window (1990–
+2014),
+(iii)z-score leakage: standardization uses the pre-2015 cal-
+ibration window (1990–2014) and is held fixed in evaluation,
+and
+(iv)missing data behavior: ICE coverage gaps are preserved,
+tracked via a coverage indicator, and not forward-filled. Finally,
+every canonical table is validated against schema contracts (re-
+quired columns, uniqueness, sorting, and date alignment) to fail
+fast on ingest/merge errors rather than silently contaminating
+downstream results.
+Collectively, these controls increase confidence that the eval-
+uation is not dominated by leakage or silent merge/coverage
+failures. They do not make the results causal or assumption-
+free, but they do ensure that the reported decomposition and
+explanatory-power KPIs are computed on a stable, auditable
+panel.
+
+===== PAGE 10 =====
+10COFFEE PRICES STS DECOMPOSITION
+7) Results
+7.1 Baseline versus STS
+Before treating the STS as an explanation engine, I check
+a basic sanity condition: what do the baseline and STS look
+like under a strict 2015-01 to 2025-06 evaluation window?Ta-
+ble 7summarizes the baseline’s behavior. Rally months and
+episodes are uncommon but non-degenerate: there are 14 joint
+rally months in the 2015–2025 evaluation window (prevalence
+11.1%) and 20 joint rally months in the full 2000–2025 sample
+(prevalence 6.5%). Classification metrics are therefore defined
+but still noisy (small counts); RMSE/MAE on gain are the more
+stable guardrails.
+The STS model is evaluated under the same strict protocol (fit
+through 2014, then held fixed).As a decade-long forecaster it
+performs poorly in gain space (RMSE 1.256 for Other Mild
+Arabica; 1.484 for Robusta).This is expected: the model is
+optimized for a stable decomposition and auditable accounting,
+not for long-horizon extrapolation of a drifting price level.
+7.2 Explanatory power: how much of a rally has a concrete
+story?
+The core results are the explanatory-power KPIs computed
+from the detrended twelve-month decomposition. Across all
+months from 2000-01 to 2025-06, the mean absolute share
+(shareabst ) is 0.660 for Other Mild Arabica and 0.675 for Ro-
+busta. The mean net share (sharenett ) is lower, at 0.461 and 0.431.
+During joint rally months (g(12)t,ad j ≥0.25 ), mean net share is
+0.395 for Other Mild Arabica and 0.495 for Robusta.
+These shares are not R2 and they are not causal effects. They
+are accounting fractions of the fitted decomposition: how much
+of the twelve-month move in the detrended series aligns with
+measured buckets versus how much is carried by the residual.
+Figure 12.The plot tracks the monthly evolution of the explained-share KPIs, which
+makes it clear that “explainability” is not constant across regimes. Periods with high
+absolute share but low net share are especially important: the model finds strong
+driver activity, but the drivers offset, so the directional move still requires the residual
+to reconcile. For interpretation, this is a diagnostic time series: it tells uswhenthe
+driver set is sufficient to support a concrete story and when it is not.
+The profile ofwhich bucket “wins”in each rally also differs
+between coffee varieties. For Robusta rally months,drought
+is the most frequent dominant contributor (about 52% of rally
+months), withENSOnext (about 37%); the remaining months
+Figure 13.Robusta’s explained-share profile is similar in spirit but not identical in
+timing, which supports treating the two series as related but distinct markets. The
+most decision-relevant moments are the low-share rally regimes: those are the
+episodes where “fundamentals vs speculation” debates become plausible because the
+model cannot allocate much credit to observed drivers. Practically, these are the
+periods where a product team should prioritize adding new data sources rather than
+tuning the model.
+are split across interactions, FX, and macro demand. In Other
+Mild Arabica rally months,ENSOdominates about 67% of
+months, withtightnessnext (about 22%); interactions account
+for about 7%, and supply shocks for about 4%. In practical
+terms, this says less about “one true cause” than about measure-
+ment: the same driver set repeatedly aligns with rally-month
+movement in different ways across the two benchmark series.
+Because rally-month counts can be small in some years, the
+dominant-bucket charts annotate each year with n to avoid over-
+interpreting thin samples as “certain” narratives.
+7.3 Episode-level stories: when the model speaks clearly
+(and when it does not)
+Episode-level reporting is where this framework becomes
+operational. The pattern is simple: shareabs tells us whether
+measured driver activity is present at all, while sharenet tells us
+whether the measured drivers line up directionally to explain the
+net move (after penalizing cancellation).
+The largest evaluation-window episode runs from 2024-08 to
+2025-03. Robusta peaks early (2024-09) at 85.6% twelve-month
+detrended gain; Other Mild Arabica peaks later (2025-02) at
+87.1%. At Robusta’s peak month, exogenous buckets account
+for 45.7% of total absolute movement (shareabs =0.457 ) and
+22.6% of the signed net move ( sharenet =0.226 ). ENSO and
+interactions contribute positively, drought contributes negatively,
+andthe residual is the single largest component( +0.479 log-
+return points). This is the intended diagnostic reading: even
+after detrending removes latent inflation/level drift, the direction
+and magnitude of large multi-month moves can remain only
+partially measured in the current driver set.
+For Arabica’s peak in the same joint episode (2025-02),
+shareabs =0.564 and sharenet =0.511 : ENSO and FX are ma-
+terial contributors, but the residual remains large.
+Tables 8 and 9summarize Robusta’s and Arabica’s peak
+months as one-page “episode cards” in log-return space.
+
+===== PAGE 11 =====
+COFFEE PRICES STS DECOMPOSITION11
+Table 7
+Baseline metrics (tightness rule) on train and evaluation windows
+Variety Split Prevalence (%) Precision (%) Recall (%) F1 (%) RMSE (gain) MAE (gain)
+Other Mild Arabica train 3.3 4.2 33.3 7.4 0.274 0.227
+Other Mild Arabica eval 11.1 20.4 78.6 32.4 0.289 0.227
+Robusta train 3.3 4.2 33.3 7.4 0.268 0.220
+Robusta eval 11.1 20.4 78.6 32.4 0.288 0.232
+Table 7. Prevalence is the share of months labeled as rally months under the canonical definition. Precision/recall/F1 are
+computed on the rule’s 0/1 outputs. RMSE/MAE are errors on twelve-month detrended gaing (12)t,ad j.
+Figure 14.Distribution of the explained-share KPIs across all months versus rally months. The left panel reports the absolute explained share (share abs); the right panel
+reports the net explained share (sharenet). The key pattern is regime-dependence: rally months shift the distribution downward, especially for sharenet, meaning the direction
+of extreme moves is more often carried by the residual (after detrending removes trend/seasonality) than by a coherent signed story in the measured driver set.
+Figure 15.The chart summarizes which bucket contributes the largest absolute
+exogenous attribution during rally months. The key pattern is concentration: ENSO
+dominates most Arabica rally months, with tightness a distant second. For
+interpretation, treat this as a prioritization tool: it tells you which measurement
+buckets are most often “active” when the market rallies under the joint definition.
+For contrast, the Arabica episode peaking in January 2011
+reaches a 58.6% twelve-month detrended gain and is highly
+explainable (shareabs =0.868 , sharenet =0.806 ), with ENSO
+Figure 16.Robusta’s dominant-bucket profile differs: drought is most often
+dominant during rally months, followed by ENSO. This does not imply causality; it
+implies that, given the available driver set, the model repeatedly finds a small number
+of buckets that align best with rally-period movement. Operationally, this is
+actionable: if you want to reduce Robusta’s residual, the first place to invest is richer
+climate measurement and better market-adjacent supply/tightness proxies.
+as the dominant bucket and a comparatively small residual at the
+peak month. At the other extreme, the most residual-dominated
+
+===== PAGE 12 =====
+12COFFEE PRICES STS DECOMPOSITION
+Table 8
+Episode card (Robusta): joint episode 2024-08–2025-03, peak
+2024-09
+Component Contribution (12-month log) Abs share (%)
+Tightness -0.020 2.2
+Macro demand +0.015 1.6
+ENSO +0.137 15.5
+Frost +0.000 0.0
+Drought -0.094 10.7
+Supply shocks +0.000 0.0
+FX -0.018 2.0
+Interactions +0.120 13.6
+Residual +0.479 54.3
+Total (net) +0.619 100.0
+Table 8. Contributions are twelve-month differences of STS components in log-return
+points at the episode peak month (2024-09). Abs shares are each component’s abso-
+lute contribution divided by the total absolute contribution across exogenous buckets
+and residual. The episode-level KPIs at the peak month are shareabs =0.457 and
+sharenet =0.226 ; the gap reflects both residual dominance and partial cancellation
+across measured exogenous terms.
+Table 9
+Episode card (Other Mild Arabica): joint episode 2024-08–
+2025-03, peak 2025-02
+Component Contribution (12-month log) Abs share (%)
+Tightness -0.001 0.1
+Macro demand -0.003 0.5
+ENSO +0.214 30.5
+Frost +0.016 2.3
+Drought +0.003 0.4
+Supply shocks -0.008 1.1
+FX +0.125 17.8
+Interactions -0.026 3.7
+Residual +0.306 43.6
+Total (net) +0.627 100.0
+Table 9. Contributions are twelve-month differences of STS components in log-
+return points at the episode peak month (2025-02). Abs shares are each component’s
+absolute contribution divided by the total absolute contribution across exogenous
+buckets and residual. The episode-level KPIs at the peak month are shareabs =0.564
+andshare net =0.511. Totals may not sum exactly due to rounding.
+episode in the evaluation window is the joint episode peaking in
+late 2021 (shareabs =0.302 for Robusta at 2021-12 and 0.289
+for Arabica at 2021-11), which is the cleanest signal in this
+framework that the next iteration should add measurement rather
+than force a single “driver story.”
+7.4 Coefficient sanity checks (and how not to over-interpret
+them)
+Finally, I report the fitted regression coefficients from the
+STS as a sign-and-scale sanity check, not as causal evidence.
+Many drivers are standardized (suffix _z), while stock-to-use
+remains in ratio units; interaction terms are built from z-scored
+components and then z-scored again. As a result, coefficient
+magnitudes are comparable mainly within similarly scaled terms,
+and signs should be read asconditional correlationsunder
+correlated proxies. Episode-level attributions remain the higher-
+integrity interpretive output. InRUNWAY3, the largest coeffi-
+cients differ by variety. For Robusta, stock-to-use loads strongly
+negative (β≈ −0.946) and drought positive (β≈+0.265 ). For
+Other Mild Arabica, the tightness signal loads more on ICE
+tightness (β≈+0.196 ) than on stock-to-use (β≈+0.121 ), and
+ENSO enters negative (β≈ −0.117) conditional on the other
+drivers.
+Smaller coefficients are less stable under multicollinearity
+and are best treated as diagnostics, not structural effects.
+8) Discussion
+8.1 Revisiting Lavazza’s “80% speculation” claim
+Lavazza’s claim is a useful provocation because it forces a
+simple question: what part of a rally can we account for with
+measurable drivers before we invoke “speculation and every-
+thing else”? This analysis does not measure hedge fund activity
+or speculative flows directly. It measures something narrower
+but testable: how much of a rally can be attributed to observable
+fundamentals and climate proxies in a transparent, reproducible
+decomposition.
+In rally months, mean net share is about 0.40 for both series
+(Section 7.2).Put differently, roughly 60% of the average
+rally-month net move is assigned to the residual. The resid-
+ual is not per se “speculation”; it is everything the current
+model does not measure (micro-weather, logistics and pol-
+icy shocks, off-exchange inventory dynamics, time-varying
+risk premia, and any financial-flow effects), plus model mis-
+match.
+The commodity-finance literature suggests that financial
+flows can matter for commodity prices and comovement (Cheng
+et al., 2015; Tang & Xiong, 2012), but evidence for a single,
+dominant “speculation drives prices” mechanism is mixed and
+commodity- and period-specific (Irwin & Sanders, 2012). In
+this framing, a large residual is less a rebuttal than a backlog. If
+the claim to be tested is about speculation, the most direct exten-
+sion is to add positioning and flow data (e.g., Commitments of
+Traders for U.S. markets) and ask whether the residual shrinks
+materially when those channels are measured.
+8.2 Limitations
+Two scope clarifications help keep the limitations opera-
+tional. First, this paper reports results on a full 2000–2025
+sample, with a 2000–2014 fit window and a strict 2015–2025
+evaluation window; preprocessing baselines (e.g., the 1990–
+2014 climatology used to compute anomalies) are conventions,
+not additional “training” data. Because the target is detrended
+and deseasonalized, the results speak to deviations and rally
+dynamics around the slow-moving level, not long-run price
+levels (including inflation). Second, the joint co-move filtered
+rally definition is intentionally strict and yields only four multi-
+month episodes in 2000–2025, so episode-level results should
+
+===== PAGE 13 =====
+COFFEE PRICES STS DECOMPOSITION13
+Figure 17.Each bar summarizes a rally episode at its peak month and decomposes the twelve-month move into additive bucket contributions (in log-return space), plus
+whatever remains outside the measured driver set. Episodes are ranked by peak twelve-month detrended gain; the black dot marks the net sum (the realized twelve-month
+detrended log return). The useful feature of this figure is sign and cancellation: some buckets contribute positively while others offset, so the net rally can look “simple” even
+when the underlying driver activity is not. Shading highlights episodes whose peak lies in the strict 2015–2025 evaluation window.
+Figure 18.The Robusta episodes show the same accounting logic, but often with a different mix of dominant buckets, consistent with the variety-level differences noted
+earlier. Episodes are ranked by peak twelve-month detrended gain; the black dot marks the net sum (the realized twelve-month detrended log return). The key takeaway is not
+which bucket wins a single episode; it is whether the decomposition produces a stable, high-share story or leaves most of the move as residual. Shading highlights episodes
+whose peak lies in the strict 2015–2025 evaluation window.
+
+===== PAGE 14 =====
+14COFFEE PRICES STS DECOMPOSITION
+Figure 19.Coefficients are shown on the model’s input scales (several drivers are
+z-scored; stock-to-use is a ratio), so magnitudes are comparable only within similarly
+scaled terms. The main thing to look for here is sign sanity and scale
+(tightness-related terms should generally align with higher prices, though correlated
+drivers can flip signs). Interpretation should stay humble: with correlated drivers,
+multiple coefficient configurations can tell similar stories, which is why we treat
+coefficients as diagnostics rather than structural estimates. Error bars show 95%
+confidence intervals from the STS fit where available.
+Figure 20.Robusta’s coefficient profile is broadly consistent with the same
+economic mechanisms but differs in detail, which supports estimating by variety
+instead of forcing a pooled model. The practical read is comparative: coefficients
+suggest which buckets are consistently “active” in the decomposition and therefore
+worth measuring well. As with Arabica, the residual and the episode-level attribution
+remain the higher-integrity outputs when drivers are correlated. Error bars show 95%
+confidence intervals from the STS fit where available.
+be read as descriptive case studies rather than high-powered
+causal evidence.
+The limitations of this analysis map directly to the residual.
+Three trust-critical limitations matter for interpretation:
+(i)annual fundamentals are observed annually and step-
+mapped to months, so the system should be read as slow regime
+context rather than a real-time nowcast;
+(ii)climate anomalies depend on the climatology baseline
+window (1990–2014 in this run), and different baseline choices
+can shift anomaly magnitudes across decades; and
+(iii)drivers are correlated (especially within “tightness” prox-
+ies), so attribution is credible at the bucket level, not as fine-
+grained causal coefficients.
+Beyond those, the proxies are coarse and incomplete. ENSO
+and reanalysis-derived indices summarize broad conditions and
+can miss threshold events (a single severe frost night can matter
+more than a seasonal mean). ICE inventories cover exchange
+deliverables and are historically limited; private stocks, logistics
+constraints, and policy shocks remain unobserved. FX is one
+plausible transmission channel for tariffs and financial condi-
+tions, but it is not a tariff or trade-cost series; policy narratives
+should be validated against explicit measures of trade frictions
+and transport costs. The analysis contains no direct measure
+of speculative positioning or flows, so any financial channel
+must appear in the residual alongside other missing drivers. The
+regression layer is linear with fixed coefficients, so nonlinearities
+and regime shifts show up as changes in driver values, bucket
+contributions, and the residual rather than as identified structural
+breaks.
+Operationally, these limitations translate into a “confidence
+dial.” When shareabs is high in an episode, the driver narrative
+has empirical support in the measured data. When shareabs is
+very low, the correct decision is to treat the episode as residual-
+dominated and prioritize new measurement rather than a more
+elaborate story.
+9) Conclusion
+Table 10summarizes the headline KPIs: measured exoge-
+nous buckets explain a majority of absolute movement in typical
+months, but substantially less of the signed net move; in rally
+months, net explainability falls further. This is not a causal
+claim. It is a calibrated statement about what the current dataset
+can and cannot support.
+10) Future Work
+10.1 Measure financial flows directly
+If the hypothesis under test is about speculation, the model
+needs direct proxies for that channel. A practical starting point
+is the U.S. Commodity Futures Trading Commission’s Commit-
+ments of Traders reports, which provide standardized position
+breakdowns by trader category (Commodity Futures Trading
+Commission, n.d.). For Robusta (traded in London), the anal-
+ogous requirement is exchange-specific positioning and open
+interest coverage. Positioning will not account for every move,
+but it would allow the residual to be decomposed further into a
+measured financial-flow channel with less guesswork. For the
+scope of this report, the implementation of financial flow data
+sources was in contradiction to the constraints defined inSection
+2.1.
+Operationally, the minimal product spec is: ingest weekly
+positioning and open interest, aggregate to monthly (e.g.,
+last observation or monthly average), join to the monthly
+panel by date and variety, and standardize the resulting flow
+proxy on the training window. The evaluation question is
+simple: do residual-dominated episodes shrink when this
+channel is measured?
+10.2 Improve climate measurement at belt resolution
+The most credible path to better explainability without sac-
+rificing interpretability is richer measurement of crop stress.
+Satellite-derived vegetation indices such as NDVI/EVI can
+proxy plant health at high spatial resolution and can be aligned to
+
+===== PAGE 15 =====
+COFFEE PRICES STS DECOMPOSITION15
+Table 10
+Headline explainability KPIs and the most residual-dominated episode (2000–2025)
+Variety Meanshare abs(all) Meanshare net(all) Meanshare abs(rallies) Meanshare net(rallies) Most residual-dominated
+episode
+Other Mild Arabica 66.0% 46.1% 56.9% 39.5% 2021-11; 63.9%; 28.9%
+Robusta 67.5% 43.1% 62.8% 49.5% 2021-12; 48.3%; 30.2%
+Table 10. Shares are computed from the fitted twelve-month detrended decomposition and reported as percentages. “Rallies” are months with g(12)t,ad j ≥0.25 under the joint
+co-move filtered definition. The “most residual-dominated episode” is the episode with the smallest shareabs at its peak month within each variety. The last column is
+formatted as: peak month; peak twelve-month detrended gain;share abs at the peak.
+coffee-belt geographies; classic work links these indices to veg-
+etative condition and stress (Huete et al., 2002; Tucker, 1979).
+Complementing reanalysis with additional satellite products
+(including EUMETSAT-provided meteorological observations)
+would also support event attribution for local anomalies (EU-
+METSAT, n.d.). A concrete target is a Meteosat-derived land-
+surface temperature (LST) field (kilometer-scale, sub-daily) that
+is aggregated to coffee-belt polygons, converted to monthly
+anomalies, and standardized by month-of-year to produce an
+event-like stress proxy. The practical constraint is cost-benefit:
+each added dataset should earn its place by materially reducing
+residual-dominated episodes relative to the added engineering
+and monitoring burden.
+10.3 Extend the model without sacrificing interpretability
+The current additive structure is intentionally simple. If
+richer data are added, the next modeling step is to capture non-
+linearities and regime dependence while preserving additive
+storytelling. Threshold effects, splines, or regime-switching
+structures could formalize the intuition that shocks matter more
+in tight markets (Hamilton, 1989). The test for any extension is
+the same as for new data: does it improve explanatory power in
+extreme episodes without turning attribution into a black box?
+To keep extensions honest, every new driver should ship with
+(i)an explicit definition and contract-checked schema,
+(ii)a documented sign convention (so coefficients remain
+interpretable), and
+(iii)a stability check showing it does not only account for a
+single idiosyncratic episode.
+10.4 If forecasting becomes a requirement
+If forecasting becomes a production requirement, the evalu-
+ation protocol should change first. A rolling-origin evaluation
+(and periodic refits) would more closely match how an analyst
+updates models in practice and would avoid judging the STS
+on decade-long extrapolation. The key design constraint would
+remain: predictive improvements should not come at the cost of
+losing auditable decomposition.
+Results reproducibility footer.
+Benchmark window: 2000-01 through 2025-06.
+Train/eval split (predictive diagnostics): 2000–2014 vs 2015–2025.
+Rally definition: joint 12-month detrended gain ≥25% for both
+series, plus a co-move filter (9-month rolling correlation of 1-month
+detrended log returns ≥0.30 ) and episode stitching (gaps ≤5
+months).
+Pipeline config: config/coffee_settings_runway3.
+yaml.
+Key artifacts: data/processed/runway3/
+rallies_monthly.parquet; data/processed/
+runway3/rally_attribution_monthly.parquet;
+data/processed/runway3/explanatory_power_
+monthly.parquet; data/processed/runway3/
+models/sts_spec.yaml.
+STS spec IDs: attribution sts_8cdee065892d; strict OOS
+diagnosticsts_595ed042cca6.
+References
+Cheng, I.-H., Kirilenko, A., & Xiong, W. (2015). Con-
+vective risk flows in commodity futures mar-
+kets.Review of Finance, 19(5), 1733–1781.
+https://doi.org/10.1093/rof/rfu043
+Commodity Futures Trading Commission. (n.d.).
+Commitments of Traders[Data set].
+https://www.cftc.gov/MarketReports/
+Durbin, J., & Koopman, S. J. (2012).Time series analysis
+by state space methods(2nd ed.). Oxford University
+Press.
+EUMETSAT. (n.d.).Meteosat[Webpage].
+https://www.eumetsat.int/our-satellites/meteosat
+Federal Reserve Bank of St. Louis. (n.d.).FRED,
+Federal Reserve Economic Data[Data set].
+https://fred.stlouisfed.org/
+Food and Agriculture Organization of the United Nations.
+(n.d.).FAOSTAT statistical database[Data set].
+https://www.fao.org/faostat/
+Gelaro, R., McCarty, W., Suárez, M. J., Todling, R., Molod,
+A., Takacs, L., Randles, C. A., Darmenov, A.,
+Bosilovich, M. G., Reichle, R., Wargan, K., Coy,
+L., Cullather, R., Draper, C., Akella, S., Buchard,
+V ., Conaty, A., da Silva, A. M., Gu, W., . . .
+Zhao, B. (2017). The Modern-Era Retrospective
+Analysis for Research and Applications, Version 2
+(MERRA-2).Journal of Climate, 30(14), 5419–5454.
+https://doi.org/10.1175/JCLI-D-16-0758.1
+
+===== PAGE 16 =====
+16COFFEE PRICES STS DECOMPOSITION
+Hamilton, J. D. (1989). A new approach to the eco-
+nomic analysis of nonstationary time series and
+the business cycle.Econometrica, 57(2), 357–384.
+https://doi.org/10.2307/1912559
+Han, M., Dam, L., & Pohl, W. (2025). What drives commodity
+price variation?Review of Finance, 29(2), 315–347.
+https://doi.org/10.1093/rof/rfae043
+Harvey, A. C. (1990).Forecasting, structural time series models
+and the Kalman filter. Cambridge University Press.
+Huete, A., Didan, K., Miura, T., Rodriguez, E. P., Gao, X., &
+Ferreira, L. G. (2002). Overview of the radiometric
+and biophysical performance of the MODIS vegetation
+indices.Remote Sensing of Environment, 83(1–2), 195–
+213. https://doi.org/10.1016/S0034-4257(02)00096-2
+Hyndman, R. J., & Athanasopoulos, G. (2021).Forecast-
+ing: principles and practice(3rd ed.). OTexts.
+https://otexts.com/fpp3/
+Intercontinental Exchange. (n.d.).ICE cof-
+fee certified stock reports[Data set].
+https://www.ice.com/publicdocs/futures-us-
+reports/coffee
+Irwin, S. H., & Sanders, D. R. (2012). Testing
+the Masters hypothesis in commodity futures
+markets.Energy Economics, 34(1), 256–269.
+https://doi.org/10.1016/j.eneco.2011.10.008
+Kalman, R. E. (1960). A new approach to linear filtering and
+prediction problems.Journal of Basic Engineering,
+82(1), 35–45. https://doi.org/10.1115/1.3662552
+McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relation-
+ship of drought frequency and duration to time scales.
+InProceedings of the 8th Conference on Applied Cli-
+matology(pp. 179–184). American Meteorological
+Society.
+National Aeronautics and Space Administration, Langley
+Research Center. (n.d.).Prediction of World-
+wide Energy Resources (POWER) project[Data set].
+https://power.larc.nasa.gov/
+NOAA Physical Sciences Laboratory. (n.d.).Multivariate
+ENSO Index (MEI) version 2 (MEI.v2)[Data set].
+https://psl.noaa.gov/enso/mei/
+Savage, S. (2025, July 9). Hedge funds to blame for
+coffee price surge, says Lavazza boss.Financial
+Times. https://www.ft.com/content/b5d7caa9-7ae1-
+4de7-bc3c-8ad68d1ed556
+Tang, K., & Xiong, W. (2012). Index investment and the finan-
+cialization of commodities.Financial Analysts Journal,
+68(6), 54–74. https://doi.org/10.2469/faj.v68.n6.5
+Teixeira, M. (2023, May 25). El Nino seen posing larger
+risk for robusta coffee, less to arabica.Reuters.
+https://www.reuters.com/markets/commodities/el-
+nino-seen-posing-larger-risk-robusta-coffee-less-
+arabica-2023-05-25/
+Trenberth, K. E. (1997). The definition of El Niño.
+Bulletin of the American Meteorological Society,
+78(12), 2771–2777. https://doi.org/10.1175/1520-
+0477(1997)078<2771:TDOENO>2.0.CO;2
+Tucker, C. J. (1979). Red and photographic infrared lin-
+ear combinations for monitoring vegetation.Re-
+mote Sensing of Environment, 8(2), 127–150.
+https://doi.org/10.1016/0034-4257(79)90013-0
+U.S. Department of Agriculture, Foreign Agricul-
+tural Service. (n.d.).Production, supply
+and distribution (PSD) database[Data set].
+https://apps.fas.usda.gov/psdonline/
+Wolter, K., & Timlin, M. S. (2011). El Niño/Southern Oscil-
+lation behaviour since 1871 as diagnosed in an ex-
+tended multivariate ENSO index (MEI.ext).Inter-
+national Journal of Climatology, 31(7), 1074–1087.
+https://doi.org/10.1002/joc.2336

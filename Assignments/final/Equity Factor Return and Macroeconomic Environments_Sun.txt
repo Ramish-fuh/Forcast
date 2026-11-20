@@ -1,0 +1,548 @@
+===== PAGE 1 =====
+1 
+ 
+Harvard Extension Data Science 
+Dynamic Modeling and Forecasting in Big Data 
+Instructor: William Yu 
+ 
+Final Project: Equity Factor Return and 
+Macroeconomic Environments 
+Ellen Sun  
+Spring 2023  
+Project Mo�va�on 
+Forecas�ng factor returns in the equity market is of paramount importance for quan�ta�ve investors 
+seeking to make informed investment decisions. Factors, such as value, momentum, size, quality, and 
+vola�lity, are key drivers of stock returns and play a crucial role in quan�ta�ve investment strategies. As a 
+result, accurate forecas�ng of factor returns oﬀers several advantages to quan�ta�ve investors. It assists 
+in por�olio construc�on by providing insights into the expected performance of diﬀerent factors and it is 
+also valuable inputs for risk modeling and por�olio op�miza�on processes.  
+More importantly, quant investors can adjust their factor exposures based on changing market condi�ons, 
+economic indicators, or other relevant macro factors. Therefore, the ability to forecast factor return and 
+understanding their interac�on s with macro economic variables in  an increasingly macro driven market 
+contains immense value for quant investors. By leveraging �me series analysis techniques and exploring 
+the rela�onships between factors and macroeconomic metrics, this project aims to enhance our 
+understanding of factor retu rn predictability and provide ac�onable insights to quan�ta�ve investors in 
+the equity market. 
+Project Objec�ve 
+The objec�ve of this project is to inves�gate the rela�onships and interac�ons between factor returns and 
+macroeconomic metrics in the US equity market using �me series analysis. The project aims to analyze the 
+impact of various macroeconomic indicators on factor returns, such as GDP growth, inﬂa�on, interest rates, 
+unemployment rates, and other relevant economic variables. We will also look at the interac�ons among 
+diﬀerent factor returns as many of them are closely correlated with each other. By employing appropriate 
+�me series models, such as VAR (Vector Autoregression) or ARIMA (Autoregressive Integrated Moving 
+Average), we aim to iden�fy poten�al dependencies between the factor returns and macroeconomic 
+metrics. The ﬁndings from this study will contribute to a deeper understanding of the dynamics between 
+the US equity market factors and macroeconomic condi�ons, enabling beter investment strategies and 
+risk management for market par�cipants. To that end, my general process ended up looking like: 
+1. First, I collect macroeconomic data from Bloomberg from December 1986 to ensure reasonable 
+coverage. I collect factor returns of classic equity factors from Fama-French factor model.  
+2. Then, I use a simple ARIMA model to model each �me series of factor return separately for baseline 
+predic�ons, so that we know what is possible with very naive es�mators. 
+
+===== PAGE 2 =====
+2 
+ 
+2. A�er this atempt, I u�lize regression-based models such as simple linear regression and Elas�c Net to 
+get a more advanced baseline. 
+3. Then, I use a few VAR models with respect to factor returns, macro factors, and princip al components 
+from PCA. 
+4. Finally, I use Long Short-Term Memory networks to addi�onally get a feel for the possibili�es with 
+tradi�onal RNN �me series predic�on. 
+Data Collec�on  
+Macroeconomic Data 
+I collected an extensive set of macro variables through Bloomberg terminal ranging from market return, 
+market sen�ment, economy, labor, inﬂa�on, FX, commodity, consumer conﬁdence, money supply, 
+housing and retail markets.  
+- Data starts from December 1986 to ensure reasonable coverage.  
+- For macro variables with shorter history, early history is backﬁlled with the earliest available 
+value.  
+- Data is collected in monthly frequency to ensure enough data for model training although a few 
+metrics such as GDP is in quarterly frequency. 
+- Appropriate lags are applied to each data variables to avoid look-ahead bias.  
+ 
+Data Description Bloomberg Ticker Data Description Bloomberg Ticker
+US 3M Yield USGG3M INDEX PCE YoY PCE DEFY INDEX
+US 2Yr Yield USGG2YR INDEX Core PCE YoY PCE CYOY INDEX
+US 10Yr Yield USGG10YR INDEX US Dollar DXY CURNCY
+US 30Yr Yield USGG30YR INDEX USD Trade Weighted USTWBGD Index
+US l0Yr and 3M Spread USYC3M10 INDEX Euro EUR BGN CURNCY
+TED Spread .TED G INDEX Japanese Yen JPY BGN CURNCY
+US High Yield Spread CSI BARC INDEX Chinese RMB CNYUSD CURNCY
+VIX VIX INDEX Commodity SPGSCITR INDEX
+US ISM Manufacturing PMI NAPMPMI INDEX Gold XAU CURNCY
+US ISM NonManufacturing PMI NAPMNMI INDEX Precious Metal SPGSPMTRC INDEX
+NFIB SBOITOTL INDEX WTI Crude CL1 COMDTY
+Conference Board Leading Index YoY LEI YOY INDEX Brent Crude CO1 COMDTY
+Citi Economic Surprise Index CESIUSD INDEX Copper HG1 COMDTY
+US Economic Policy Uncertainty Index EPUCNUSD INDEX Baltic Dry Index BDIY INDEX
+AAII BuIllish AAIIBULL INDEX University of Michigan Consumer Confidence CONSSENT INDEX
+AAII Bearish AAIIBEAR INDEX Conference Board Consumer Confidence CONCCONF INDEX
+Nominal GDP Growth GDP CURY INDEX US Personal Saving Rate PIDSDPS INDEX
+Reall GDP Growth GDP CYOY INDEX Personal Income PITLYOY INDEX
+US Industrial Production IP YOY INDEX M1 YoY M1% YOY INDEX
+Capacity Utilization Ratio CPTICHNG INDEX M2 YoY M2% YOY INDEX
+Chicago Fed National Activity Index CFNAI INDEX SP500 SPXT INDEX
+Philadelphia Feb Business Outlook Survey OUTFGAF INDEX R2000 RU20INTR INDEX
+Unemployment USURTOT INDEX China Stock Market MXCN INDEX
+Initial Jobless Claims INJCJC4 INDEX New Building Permit NHSPATOT INDEX
+Nonfram Payrolls YoY NFP TYOY INDEX Mortgage Application MBAVCHNG INDEX
+US Participation Rate PRUSTOT INDEX HomeBuildersMarketSentiment USHBMIDX INDEX
+US Unit Labor Cost YoY COSYNFRM INDEX 30YearMortgageRate ILM3NAVG INDEX
+CPI YoY CPI YOY INDEX Auto Sales SAARTOTL INDEX
+Hourly Earning USHEYOY INDEX Retail Sales YoY RSTAYOY INDEX
+
+
+===== PAGE 3 =====
+3 
+ 
+An important aspect of �me series analysis is to ensure every �me series input is sta�onary. By running 
+KPSS test post data collec�on, I iden�ﬁed non-sta�onarity variables and applied appropriate detrending 
+techniques. Details of detrending technique applied to each variable can be found in table below. 
+ 
+name ticker item freq level yoy qoq lag flip group def
+yld3m USGG3M INDEX PX_LAST MONTHLY X 0 market US 3M Yield
+yld2y USGG2YR INDEX PX_LAST MONTHLY X 0 market US 2Yr Yield
+yld10y USGG10YR INDEX PX_LAST MONTHLY X 0 market US 10Yr Yield
+yld30y USGG30YR INDEX PX_LAST MONTHLY X 0 market US 30Yr Yield
+termspd USYC3M10 INDEX PX_LAST MONTHLY X 0 market US l0Yr and 3M Spread 
+tedspd .TED G INDEX PX_LAST MONTHLY X 0 X market TED Spread
+highyldspd CSI BARC INDEX PX_LAST MONTHLY X X 0 X market US High Yield Spread 
+vix VIX INDEX PX_LAST MONTHLY X 0 X sentiment VIX
+pmiman NAPMPMI INDEX PX_LAST MONTHLY X X 0 sentiment US ISM Manufacturing PMI
+pminonman NAPMNMI INDEX PX_LAST MONTHLY X 0 sentiment US ISM NonManufacturing PMI
+nfib SBOITOTL INDEX PX_LAST MONTHLY X 1 sentiment NFIB
+cbleading LEI YOY INDEX PX_LAST MONTHLY X 1 sentiment Conference Board Leading Index YoY
+citisur CESIUSD INDEX PX_LAST MONTHLY X 0 sentiment Citi Economic Surprise Index
+econpolicy EPUCNUSD INDEX PX_LAST MONTHLY X 0 X sentiment US Economic Policy Uncertainty Index 
+bull AAIIBULL INDEX PX_LAST MONTHLY X 0 sentiment AAII BuIllish
+bear AAIIBEAR INDEX PX_LAST MONTHLY X 0 sentiment AAII Bearish
+ngdp GDP CURY INDEX PX_LAST MONTHLY X 3 economy Nominal GDP Growth 
+rgdp GDP CYOY INDEX PX_LAST MONTHLY X 3 economy Reall GDP Growth
+indprod IP YOY INDEX PX_LAST MONTHLY X 1 economy US Industrial Production 
+caputl CPTICHNG INDEX PX_LAST MONTHLY X X 1 economy Capacity Utilization Ratio
+cfnai CFNAI INDEX PX_LAST MONTHLY X 1 economy Chicago Fed National Activity Index 
+pfboi OUTFGAF INDEX PX_LAST MONTHLY X 0 economy Philadelphia Feb Business Outlook Survey 
+unemp USURTOT INDEX PX_LAST MONTHLY X X 1 X labor Unemployment
+ijc INJCJC4 INDEX PX_LAST MONTHLY X 1 X labor Initial Jobless Claims 
+payrollyoy NFP TYOY INDEX PX_LAST MONTHLY X 1 labor Nonfram Payrolls YoY 
+parrate PRUSTOT INDEX PX_LAST MONTHLY X 1 labor US Participation Rate 
+laborcost COSYNFRM INDEX PX_LAST MONTHLY X 3 inflation US Unit Labor Cost YoY 
+cpi CPI YOY INDEX PX_LAST MONTHLY X 1 inflation CPI YoY
+hrearning USHEYOY INDEX PX_LAST MONTHLY X 1 inflation Hourly Earning
+pce PCE DEFY INDEX PX_LAST MONTHLY X X 1 inflation PCE YoY
+pcecore PCE CYOY INDEX PX_LAST MONTHLY X 1 inflation Core PCE YoY
+dxy DXY CURNCY PX_LAST MONTHLY X 0 X fx US Dollar
+twd USTWBGD Index PX_LAST MONTHLY X 0 X fx USD Trade Weighted 
+eur EUR BGN CURNCY PX_LAST MONTHLY X 0 fx Euro
+jpy JPY BGN CURNCY PX_LAST MONTHLY X 0 X fx Japanese Yen
+cny CNYUSD CURNCY PX_LAST MONTHLY X 0 fx Chinese RMB
+commodity SPGSCITR INDEX PX_LAST MONTHLY X 0 commodity Commodity 
+gold XAU CURNCY PX_LAST MONTHLY X 0 commodity Gold
+premetal SPGSPMTRC INDEX PX_LAST MONTHLY X 0 commodity Precious Metal 
+wti CL1 COMDTY PX_LAST MONTHLY X 0 commodity WTI Crude 
+brent CO1 COMDTY PX_LAST MONTHLY X 0 commodity Brent Crude 
+copper HG1 COMDTY PX_LAST MONTHLY X 0 commodity Copper
+baltic BDIY INDEX PX_LAST MONTHLY X 0 commodity Baltic Dry Index
+michcons CONSSENT INDEX PX_LAST MONTHLY X 0 consumer University of Michigan Consumer Confidence 
+cbcons CONCCONF INDEX PX_LAST MONTHLY X 0 consumer Conference Board Consumer Confidence
+savingrate PIDSDPS INDEX PX_LAST MONTHLY X 1 X consumer US Personal Saving Rate 
+perincome PITLYOY INDEX PX_LAST MONTHLY X 1 consumer Personal Income
+ml M1% YOY INDEX PX_LAST MONTHLY X 1 X money M1 YoY
+m2 M2% YOY INDEX PX_LAST MONTHLY X 1 X money M2 YoY 
+spx SPXT INDEX PX_LAST MONTHLY X 0 market SP500
+rty RU20INTR INDEX PX_LAST MONTHLY X 0 market R2000
+china MXCN INDEX PX_LAST MONTHLY X 0 market China Stock Market 
+hsperm NHSPATOT INDEX PX_LAST MONTHLY X 1 housing New Building Permit 
+mortapp MBAVCHNG INDEX PX_LAST MONTHLY X 0 housing Mortgage Application
+homebd USHBMIDX INDEX PX_LAST MONTHLY X 0 housing HomeBuildersMarketSentiment
+mortrate ILM3NAVG INDEX PX_LAST MONTHLY X 0 housing 30YearMortgageRate
+autosales SAARTOTL INDEX PX_LAST MONTHLY X 0 retail Auto Sales
+retailsales RSTAYOY INDEX PX_LAST MONTHLY X 1 retail Retail Sales YoY
+
+
+===== PAGE 4 =====
+4 
+ 
+Factor Return 
+For simplicity, I collected a set of factors from the Fama-French 5-factor models, which have become widely 
+recognized and accepted in academic and investment circles. These factors include market risk (beta), size, 
+value, proﬁtability (quality), and inve stment (growth) factors. The Fama -French factors provide a 
+comprehensive framework for capturing the sources of equity returns and have proven to be inﬂuen�al in 
+understanding and modeling the equity market. 
+In addi�on to the Fama-French factors, I also incorporated a few classic momentum, quality, and valua�on 
+factors. Momentum factors capture the persistence of stock price trends . Quality factors focus on the 
+ﬁnancial health, proﬁtability, and stability of companies. Valua�on factors uncover opportuni�es based on 
+rela�ve atrac�veness or overvalua�on. 
+To ensure a comprehensive analysis of factor exposure, I also included a few common risk factors such as 
+beta. Beta measures the sensi�vity of a stock's returns to the overall market returns, providing insights 
+into systema�c risk. Considering beta alongside the other factors enables a more thorough understanding 
+of a por�olio's exposure to market movements and its poten�al risk-adjusted performance. 
+Detailed deﬁni�on of each factor can be f ound below. Monthly return is deﬁned as t he return of Top 20 
+percen�le (long) – Botom 20th percen�le (short) por�olio return within US equity market. 
+ 
+Factor Name Factor Factor Definition
+Size size SMB (Small Minus Big) is the average return on the nine small stock portfolios minus the average return on the nine big stock portfolios
+Book/Price bp HML (High Minus Low) is the average return on the two value portfolios minus the average return on the two growth portfolios
+Operation Profitability profitability RMW (Robust Minus Weak) is the average return on the two robust operating profitability portfolios minus the average return on the two weak operating profitability portfolios
+Investment invest 	 CMA (Conservative Minus Aggressive) is the average return on the two conservative investment portfolios minus the average return on the two aggressive investment portfolios
+Price momentum mom Mom is the average return on the two high prior return portfolios minus the average return on the two low prior return portfolios
+Short-term Reversal st_reversal ST_Rev is the average return on the two low prior return portfolios minus the average return on the two high prior return portfolios
+Long-term reversal lt_reversal LT_Rev is the average return on the two low prior return portfolios minus the average return on the two high prior return portfolios
+Accruals accruals
+The portfolios are formed on Accruals (AC) at the end of each June using NYSE breakpoints. 
+AC for June of year t is the change in operating working capital per split-adjusted share from 
+the fiscal yearend t-2 to t-1 divided by book equity per share in t-1.
+Market Beta beta
+The portfolios are formed on univariate market beta (β) at the end of each June using NYSE 
+breakpoints. β for June of year t is estimated using the preceding five years (two minimum) 
+of past monthly returns
+Change in Shares chg_shs
+The portfolios are formed on Net Share Issues (NI) at the end of each June using NYSE 
+breakpoints. NI for June of year t is the change in the natural log of split-adjusted shares 
+outstanding from the fiscal yearend in t-2 to the fiscal yearend in t-1.
+Volatility vol The portfolios are formed monthly on the variance of daily returns (Var) using NYSE breakpoints. Var is estimated using 60 days (minimum 20) of lagged returns.
+Residual Volatility res_vol
+The portfolios are formed monthly on the variance of the residuals from the FF three-factor 
+model (RVar) using NYSE breakpoints. RVar is estimated using 60 days (minimum 20) of 
+lagged returns.
+
+
+===== PAGE 5 =====
+5 
+ 
+Model 
+For each modeling technique, I use data from December 1986 to June 2022 as the training set. July 2022 
+– March 2023 data is saved as the out-of-sample test. We use out-of-sample RMSE as the evalua�on metric 
+for every model. 
+ARIMA Model (Autoregressive Integrated Moving Average) 
+To establish a baseline for predic�ons and to gauge the performance of more sophis�cated models, I 
+employed a simple ARIMA (Autoregressive Integrated Moving Average) model to individually model each 
+�me series of factor returns. This approach all owed me to understand the predic�ve capabili�es of a 
+straigh�orward and widely used �me series model and compare it to the performance of more advanced 
+techniques. 
+ 
+By applying ARIMA models to each factor return �me series separately, I obtained basel ine predic�ons 
+that reﬂect the intrinsic proper�es and paterns of the individual factors. ARIMA model reﬂects poten�al 
+predictability of the factor returns based on their historical behavior. 
+ 
+Below I used models built around vola�lity and accruals factors as example. One can observe that although 
+ARIMA model can generate meaningful predic�on for some factors (e.g. accruals), some factors’ (e.g. vol) 
+future return s are diﬃcult to be mod eled by simply lookin g at linear combina�ons of their historical 
+patern. Complete summary of result can be found in appendix.  
+ 
+ 
+       
+
+
+===== PAGE 6 =====
+6 
+ 
+Regression-based model: Elas�c Net 
+A�er comple�ng the ini�al atempt with the ARIMA models, I proceeded to u�lize regression-based 
+models, speciﬁcally the elas�c net regression. Given the presence of high mul�collinearity among many 
+of the macroeconomic v ariables, it was necessary to employ regulariza�on techniques to eﬀec�vely 
+incorporate them into a regression framework for predic�ng factor returns. 
+ 
+The elas�c net regression oﬀers a suitable approach for addressing mul�collinearity by combining both L1 
+(Lasso) and L2 (Ridge) regulariza�on penal�es. This helps to mi�gate the issue of collinearity and facilitates 
+the selec�on of relevant variables for predic�ng factor returns. 
+ 
+Considering the constraints imposed by the size of the available da ta, I opted for a less computa�onally 
+intensive approach to hyperparameter tuning. Instead of employing sophis�cated cross -valida�on 
+techniques, I relied on the default values provided by the sklearn library for the alpha and l1_ra�o 
+parameters of the elas�c net regression. While this simpliﬁca�on may not yield the op�mal 
+hyperparameters, it allows for an ini�al explora�on of the regression model's performance. 
+ 
+Due to the nature of regulariza�on, it is essen�al to normalize each variable before  ﬁ�ng the elas�c net 
+regression model. To achieve this, I normalized each macroeconomic variable against its own historical 
+values within the training set. However, considering the limited number of observa�ons in the tes�ng set, 
+it was necessary to normalize the tes�ng set using the mean and standard devia�on derived  from the 
+training set for each variable. This ensures that the tes�ng data is normalized consistently with the training 
+data and allows for proper evalua�on and comparison of the predicted factor returns. 
+ 
+It's worth no�ng that the response variable, forward 1-month return of each factor, is not normalized. This 
+decision assumes that the factor returns retain their inherent scale and should be evaluated in their 
+original form. 
+ 
+Regression-based model: Linear regression  
+A�er conduc�ng feature selec�on using the elas�c net model, I found it worthwhile to explore the 
+poten�al beneﬁts of incorpora�ng a linear regression model with the top features selected by the elas�c 
+net. The goal was to determine whether such an approach could further enhance the performance of the 
+predic�ve model. In addi�on to the selected features, I decided to include each factor's own historical 
+performance within the training period. This decision was mo�vated  by the observa�on that the ARIMA 
+model demonstrated some level of predic�ve power, sugges�ng that there is value in incorpora�ng the 
+factor's own historical paterns. Furthermore, numerous academic papers have argued for the existence 
+of anomalies such as factor momentum, which implies that factors that have exhibited strong performance 
+in the past are likely to con�nue performing well. 
+B y  i n c o r p o r a � n g  t h e  f a c t o r ' s  o w n  � m e  s e r i e s  d a t a ,  t h e  h y b r i d  m o d e l  a i m s  t o  c a p t u r e  b o t h  t h e  
+macroeconomic �me series informa�on and the factor's speciﬁc historical paterns. 
+The inclusion of the factor's own historical performance within the hybrid model recognizes the poten�al 
+persistence of factor returns and the associated investment opportuni�es. It enables the model to account 
+for the momentum and persistence factors that have been observed in empirical studies. 
+ 
+
+===== PAGE 7 =====
+7 
+ 
+The table presented below displays the top macroeconomic features selected for each factor return series. 
+Notably, some factors that exhibited zero coeﬃcients for all features in the elas�c net model turned out 
+to perform excep�onally well when u�lizing the ARIMA model. A prime example of this is the case of 
+Accruals. This observa�on reinforces the signiﬁcance of amalgama�ng the predic�ve capabili�es derived 
+from the factor's historical performance with the dynamics of macroeconomic environments. 
+ 
+ 
+However, by looking at out-of-sample RMSE, one can see the performance became worse for most factors 
+except a few with zero coeﬃcients in Elas�c Net. It could be due to overﬁ�ng but its worth no�ng that 
+we have a rela�vely small tes�ng set so that might contribute to bias under a certain market environment. 
+ 
+ 
+VAR Model: Interac�ons among Factor Returns 
+Now that we have delved into the rela�onship between individual factor returns and macro variables, it 
+would also be interes�ng  to further inves�gate the interac�ons among the factors themselves. 
+Understanding how factors interact can provide valuable insights into the dynamics of the equity market. 
+For instance, we might observe that value factors tend to underperform when growth factors outperform, 
+or that momentum factors experience signiﬁcant declines during risk-on rallies, in which case beta factors 
+tend to perform well. 
+ 
+To explore these interac�ons, I employed a VAR model. VAR models enable the modeling of simultaneous 
+rela�onships among mul�ple variables, allowing us to capture the interdependencies and interac�ons 
+among t he factors. By applying shocks to each variable within the VAR model, we can examine the 
+respec�ve responses of the other factors, shedding light on their interconnectedness and how they react 
+to changes in one another. 
+ 
+vol resvol profit chg_shs size invest beta bp accruals st_reversal mom lt_reversal
+rgdp_lvl jpy_yoy cpi_lvl commodity_yoy payrollyoy_lvl ijc_lvl bull_lvl rgdp_lvl
+jpy_yoy cpi_lvl ngdp_lvl rgdp_lvl cpi_lvl unemp_qoq spx_yoy
+cpi_lvl perincome_lvl ngdp_lvl rgdp_lvl highyldspd_qoq brent_yoy
+commodity_yoy ngdp_lvl highyldspd_qoq commodity_yoy ngdp_lvl
+ngdp_lvl commodity_yoy bull_lvl ngdp_lvl highyldspd_lvl
+
+
+===== PAGE 8 =====
+8 
+ 
+This approach allows us to move beyond analyzing individual factor returns in isola�on and instead explore 
+the broader ecosystem of factor interac�ons.  
+ provides a comprehen sive framework for studying the dynamics of the factor returns and how they 
+inﬂuence one another. By simula�ng shocks to each variable and analyzing the responses of the other 
+factors, we gain insights into the spillover eﬀects, contagion, and dependencies that exist within the factor 
+space and achieve deeper understanding of their poten�al implica�ons for investment strategies. 
+ 
+ 
+VAR Model: Interac�ons among Factor and Selected Macro Variables  
+In a similar fashion to the previous tes�ng with linear regression models, we proceeded to construct VAR 
+(Vector Autoregression) models for each factor, incorpora�ng their respec�ve selected macro variables 
+iden�ﬁed through the elas�c net analysis. The objec�ve was  to compare the performance of the VAR 
+models with that of the linear regression models. While we an�cipated similari�es between the two 
+approaches, it was intriguing to ﬁnd that certain factors' VAR models exhibited signiﬁcantly superior 
+
+
+===== PAGE 9 =====
+9 
+ 
+performance compared to their linear regression counterparts. Notably, the size factor stood out as one 
+such example. 
+ 
+The superior performance of the size factor's VAR model may stem from its close rela�onship with the 
+interac�on of macro variables. Historical analy sis indicates that the size factor has outperformed the 
+market during past growth cycles, par�cularly when the overall market experienced an upward trend 
+accompanied by low interest rates.  
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+===== PAGE 10 =====
+10 
+ 
+VAR Model: Make Predic�ons about Principal Components 
+As n oted in previous sec�ons,  presence of signiﬁcant mul�collinearity among the predictors  can pose 
+challenges in model ﬁ�ng. This phenomenon could poten�ally explain why we have not achieved 
+signiﬁcantly improved performance with the VAR models. To inves�gate this issue further, we examined 
+the correla�on heatmap shown below, which conﬁrms the presence of substan�al mul�collinearity among 
+the predictors. 
+ 
+To address the issue of mul�collinearity and leverage the power of a dynamic model, we employed 
+principal component analysis (PCA) on all predictors. The objec�ve was to reduce the dimensionality of 
+the predictor space while retaining the most informa�ve components that explain a signiﬁcant por�on of 
+the varia�on among the predictors. Upon observing the results, it became evident that u�lizing 10 -15 
+principal components proved op�mal for capturing the substan�al varia�on present among the predictors. 
+ 
+
+
+===== PAGE 11 =====
+11 
+ 
+Following the principal component analysi s, we proceeded to construct VAR models to capture the 
+interac�ons among the reduced set of predictors. This approach allowed us to leverage the power of a 
+dynamic model while mi�ga�ng the challenges associated with mul�collinearity.  
+ 
+ 
+To make predic�ons for the tes�ng period, we employed the VAR model using the reduced set of predictors. 
+However, instead of directly regressing the factor returns against the original predictors, we opted to ﬁt a 
+linear regression model of the principal components against the factor returns. This framework follows 
+the model we built as part of Assignment 7. 
+This integra�on of the dynamic VAR model and the reduced -dimensional PCA framework holds promise 
+for achieving improved results, leveraging the power of a dynamic model while addressing 
+mul�collinearity concerns. 
+
+
+===== PAGE 12 =====
+12 
+ 
+Long-Short Term Memory 
+In addi�on to the previously explored models, I incorporated Long Short -Term Memory (LSTM) networks 
+to further explore the possibili�es oﬀered by tradi�onal recurrent neural networks (RNNs) for �me series 
+predic�on. LSTM networks are a variant of RNNs that excels at capturing both short-term and long-term 
+dependencies, making them suitable for modeling the dynamics and trends present in �me series datasets.  
+In the case of the LSTM model, a few preprocessing steps were implemented to facilitate convergence . 
+Speciﬁcally, the x variables were normalized to improve convergence and stability. However, the y variable, 
+represen�ng factor returns, was kept unchanged during the normaliza�on process. This decision was 
+based on the observa�on that the distribu�on of factor returns tends to be rela�vely stable over �me. By 
+keeping the y variable as it is, the performance of the LSTM model can be directly compared with previous 
+models that used the same untransformed y variable. This approach ensures consistency and enables fair 
+comparisons across diﬀerent modeling techniques. 
+Given the rela�vely small dataset, consis�ng of a limited number of observa�ons, a smaller number of 
+neurons and epochs were selected for the LSTM model. Four neurons were chosen for the LSTM layer, and 
+four epochs were used for training the LSTM model.  
+ 
+ 
+The chart above shows the performance of the LSTM model in comparison to other models. It is interes�ng 
+to observe that the LSTM model exhibits notably superior performance compared to all other models, 
+with only a few excep�ons. This observa�on conﬁrms the power of LSTM as a powerful tool for �me series 
+analysis because of its ability to capture complex dependencies and paterns in the data.  
+However, it is worth no�ng that the LSTM model is more suscep�ble to overﬁ�ng, which is poten�ally the 
+reason why t he model si gniﬁcantly underperforms others for a few factors . While it excels in capturi ng 
+complex paterns and dependencies, there are instances where the model may overﬁt the training data, 
+leading to subop�mal performance when applied to out-of-sample data.  
+ 
+
+
+===== PAGE 13 =====
+13 
+ 
+Summary and Conclusions 
+In this study, we conducted an in-depth analysis of factor returns in the equity market using various �me 
+series models and techniques. We explored the rela�onships and interac�ons among factor returns and 
+macroeconomic metrics, aiming to enhance our understanding of their dynamics and improve predic�ve 
+modeling. 
+Through the applica�on of diﬀerent models, including ARIMA, elas�c net regression, linear regression, 
+VAR models, PCA, and LSTM, we gained valuable insights into the predic�on of factor returns. The ﬁndings 
+revealed the signiﬁcance of considering a f actor's own historical performance, incorpora�ng 
+macroeconomic variables, and capturing factor interac�ons in building robust predic�ve models. 
+Table below shows out-of-sample RMSE of each model. The results showed that while the ARIMA model 
+served as a reasonable baseline, more sophis�cated models such as elas�c net regression and VAR models 
+oﬀered improved performance, par�cularly for factors that demonstrated strong dependencies on 
+macroeconomic variables. Furthermore, incorpora�ng PCA to address mul�collinearity and leveraging 
+LSTM networks provided valuable insights into capturing complex temporal paterns. 
+ 
+One notable observa�on was that the LSTM model exhibited signiﬁcant outperformance compared to 
+other models, highligh�ng its ability to capture intricate dependencies in �me series data . However, the 
+LSTM model also posed challenges related to overﬁ�ng, which poten�ally drives its underperformance 
+in predic�ng size, valua�on and long-term reversal factor returns. 
+ 
+ 
+ 
+ 
+ 
+factor_name arima enet lr VAR_factor VAR_macro VAR_pca lstm
+vol 9.88         9.43         10.25          11.14          11.75           9.81        6.28             
+res_vol 6.44         6.97         8.05            7.69             8.47             7.62        2.48             
+profit 4.45         4.65         4.62            4.65             4.46             4.96        3.22             
+chg_shs 7.55         7.33         6.87            7.95             7.55             7.00        6.16             
+size 4.98         5.24         5.36            5.03             4.89             5.33        7.96             
+invest 5.88         4.75         4.55            6.32             6.10             4.56        3.86             
+beta 11.52      10.45      10.73          12.33          12.19           10.23     7.09             
+bp 6.33         6.44         6.30            6.14             6.40             6.26        10.75          
+accruals 1.93         1.83         2.12            1.84             1.71             1.55        1.44             
+st_reversal 4.04         3.75         4.45            4.11             4.74             3.97        1.81             
+mom 6.19         6.34         6.62            6.62             6.68             6.01        1.98             
+lt_reversal 4.53         4.25         4.34            4.61             4.68             4.20        8.03             
+
+===== PAGE 14 =====
+14 
+ 
+Future Research 
+Based on these ﬁndings, several areas for future research can be explored.  
+Firstly, we can incorporate more factor level data such as factor valua�on, factor dispersion, or factor 
+momentum measured in a more sophis�cated manner such as Sharpe value.  This inclusion of addi�onal 
+factors and enhanced measurements can provide a more comprehensive understanding of factor 
+dynamics and poten�ally improve the accuracy of predic�ons. Addi�onally, incorpora�ng equity market -
+related features, such as market sen�ment, market valua�on, a nd other technical measures, can oﬀer 
+valuable insights into the broader market condi�ons and their impact on factor returns. 
+Furthermore, as the primary goal of this project is to predict future returns, it is essen�al to evaluate its 
+true power by implemen�ng a rigorous backtes�ng strategy. Through this strategy, we can assess the 
+performance o f the developed predic�on models and determine whether they deliver consistent 
+outperformance over �me. Backtes�ng allows us to test -drive our developed strategy and observe the 
+performance of long-short por�olios formed based on our predicted results.  This rigorous evalua�on 
+provides cri�cal insights into the eﬀec�veness and viability of the predic�ve models in real-world scenarios. 
+Moreover, expanding the analysis to include a broader range of f actors and considering diﬀerent �me 
+periods or market condi�ons may provide a more comprehensive understanding of factor dynamics. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+===== PAGE 15 =====
+15 
+ 
+Reference 
+ 
+Fama, Eugene F. and French, Kenneth R., A Five-Factor Asset Pricing Model (September 2014). Fama-
+Miller Working Paper, Available at SSRN: htps://ssrn.com/abstract=2287202 or 
+htp://dx.doi.org/10.2139/ssrn.2287202  
+htp://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html#Research 
+ 
+Disclaimer 
+ChatGPT is used for the report to polish language and detect grammar mistakes. The ideas and research 
+direc�ons are original and drawn from personal career experience and future research interest.  
+
+===== PAGE 16 =====
+16 
+ 
+Appendix 
+Appendix 1: Examples of non-sta�onary macro �me series prior to detrending 
+ 
+ 
+
+
+===== PAGE 17 =====
+17 
+ 
+Appendix 2: ARIMA model summary 
+ 
+ 
+ 
+ 
+
+
+===== PAGE 18 =====
+18 
+ 
+ 
+Appendix 3: Impulse response of VAR model among factors returns 
+ 
+ 
+
+
+===== PAGE 19 =====
+19 
+ 
+Appendix 4: Impulse response of VAR model among principal components 
+ 

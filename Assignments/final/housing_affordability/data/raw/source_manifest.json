@@ -1,0 +1,98 @@
+{
+  "retrieved_utc": "2026-11-15T23:03:19.319067+00:00",
+  "sources": {
+    "zillow_zhvi": {
+      "url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+      "file": "zillow_metro_zhvi.csv",
+      "description": "Seasonally adjusted monthly ZHVI for the typical home, metro level"
+    },
+    "zillow_inventory": {
+      "url": "https://files.zillowstatic.com/research/public_csvs/invt_fs/Metro_invt_fs_uc_sfrcondo_sm_month.csv",
+      "file": "zillow_metro_inventory.csv",
+      "description": "Smoothed monthly for-sale inventory"
+    },
+    "zillow_rent": {
+      "url": "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv",
+      "file": "zillow_metro_rent.csv",
+      "description": "Smoothed monthly Zillow Observed Rent Index"
+    },
+    "mortgage_rate": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US",
+      "file": "fred_MORTGAGE30US.csv",
+      "series_id": "MORTGAGE30US"
+    },
+    "unemployment_rate": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
+      "file": "fred_UNRATE.csv",
+      "series_id": "UNRATE"
+    },
+    "housing_permits": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PERMIT",
+      "file": "fred_PERMIT.csv",
+      "series_id": "PERMIT"
+    },
+    "housing_starts": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=HOUST",
+      "file": "fred_HOUST.csv",
+      "series_id": "HOUST"
+    },
+    "federal_funds_rate": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS",
+      "file": "fred_FEDFUNDS.csv",
+      "series_id": "FEDFUNDS"
+    },
+    "cpi": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+      "file": "fred_CPIAUCSL.csv",
+      "series_id": "CPIAUCSL"
+    },
+    "median_household_income": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MEHOINUSA646N",
+      "file": "fred_MEHOINUSA646N.csv",
+      "series_id": "MEHOINUSA646N"
+    },
+    "consumer_sentiment": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT",
+      "file": "fred_UMCSENT.csv",
+      "series_id": "UMCSENT"
+    },
+    "treasury_10y": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10",
+      "file": "fred_GS10.csv",
+      "series_id": "GS10"
+    },
+    "payroll_employment": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS",
+      "file": "fred_PAYEMS.csv",
+      "series_id": "PAYEMS"
+    },
+    "real_disposable_income": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DSPIC96",
+      "file": "fred_DSPIC96.csv",
+      "series_id": "DSPIC96"
+    },
+    "credit_spread": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y",
+      "file": "fred_BAA10Y.csv",
+      "series_id": "BAA10Y"
+    },
+    "months_supply": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MSACSR",
+      "file": "fred_MSACSR.csv",
+      "series_id": "MSACSR"
+    },
+    "new_home_sales": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=HSN1F",
+      "file": "fred_HSN1F.csv",
+      "series_id": "HSN1F"
+    },
+    "acs_2024_income": {
+      "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b19013.dat",
+      "file": "acsdt1y2024-b19013.dat"
+    },
+    "acs_2024_geography": {
+      "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20241YR.txt",
+      "file": "Geos20241YR.txt"
+    }
+  }
+}
