@@ -1,0 +1,35 @@
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Local dependency environments
+/node_modules
+node_modules/
+**/.venv/
+**/venv/
+**/.python_packages/
+
+# Python and notebook caches
+**/__pycache__/
+**/*.py[cod]
+**/.ipynb_checkpoints/
+**/.jupyter/
+
+# Tool and rendering caches
+**/.cache/
+**/.mplcache/
+**/.mplconfig/
+**/.fontconfig-cache/
+**/.pdf_render/
+**/.qa/
+**/.deck_build/
+**/.chart-data-*/
+
+# Temporary build previews
+**/work/
+
+# Local secrets
+.env
+**/.env
+*.pem
+*.key
