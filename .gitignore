@@ -5,6 +5,7 @@
 # Local dependency environments
 /node_modules
 node_modules/
+**/node_modules
 **/.venv/
 **/venv/
 **/.python_packages/
