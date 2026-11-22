@@ -155,14 +155,18 @@ else:
 
 st.subheader("Live control impact")
 live1, live2, live3, live4 = st.columns(4)
-live1.metric("Current burden", f"{latest['affordability_burden']:.2f}%")
+live1.metric("Observed current burden", f"{latest['affordability_burden']:.2f}%")
 live2.metric(
     f"{selected_model} forecast",
     "N/A" if pd.isna(forecast_value) else f"{forecast_value:.2f}%",
     None if pd.isna(forecast_value) else f"{forecast_value-latest['affordability_burden']:+.2f} pp",
 )
 live3.metric("Forecast horizon", f"{horizon} months")
-live4.metric("Scenario payment", f"${scenario_payment:,.0f}/mo", f"{final_burden:.1f}% of income")
+live4.metric(
+    "Scenario burden",
+    f"{final_burden:.1f}%",
+    f"${scenario_payment:,.0f}/mo · {final_burden-base_burden:+.1f} pp",
+)
 if forecast_target is None:
     st.info(f"No {horizon}-month {selected_model} forecast is available for this market.")
 else:
@@ -322,9 +326,11 @@ with tabs[3]:
     scatter.update_layout(height=560)
     st.plotly_chart(scatter, width="stretch")
 
-    table_cols = ["geography", "home_value", "local_income", "mortgage_rate", "affordability_burden", "rent_growth_12m", "inventory_growth_12m"]
+    # Mortgage rates are national in this data set, so repeating the same value
+    # for every metro adds no useful cross-market information.
+    table_cols = ["geography", "home_value", "local_income", "affordability_burden", "rent_growth_12m", "inventory_growth_12m"]
     metro_table = latest_all[table_cols].sort_values("affordability_burden")
-    st.dataframe(metro_table.style.format({"home_value": "${:,.0f}", "local_income": "${:,.0f}", "mortgage_rate": "{:.2f}%", "affordability_burden": "{:.1f}%", "rent_growth_12m": "{:+.1f}%", "inventory_growth_12m": "{:+.1f}%"}, na_rep="N/A"),
+    st.dataframe(metro_table.style.format({"home_value": "${:,.0f}", "local_income": "${:,.0f}", "affordability_burden": "{:.1f}%", "rent_growth_12m": "{:+.1f}%", "inventory_growth_12m": "{:+.1f}%"}, na_rep="N/A"),
                  hide_index=True, width="stretch")
 
 with tabs[4]:
@@ -346,11 +352,13 @@ with tabs[4]:
     corr_fig.update_layout(height=720)
     st.plotly_chart(corr_fig, width="stretch")
 
-    coverage = panel.groupby("geography").agg(
-        start=("date", "min"), end=("date", "max"), observations=("date", "size"),
-        rent_observations=("rent_index", "count"), inventory_observations=("for_sale_inventory", "count"),
-    ).reset_index()
-    st.dataframe(coverage, hide_index=True, width="stretch")
+    coverage_start = panel["date"].min()
+    coverage_end = panel["date"].max()
+    observations_per_market = panel.groupby("geography").size().iloc[0]
+    st.caption(
+        f"Shared data coverage: {coverage_start:%B %Y}–{coverage_end:%B %Y} · "
+        f"{observations_per_market:,} monthly observations per market."
+    )
 
     with st.expander("Model and validation details", expanded=True):
         st.markdown("""
