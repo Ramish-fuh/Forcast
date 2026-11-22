@@ -180,6 +180,7 @@ st.caption("The forecast horizon changes forecast targets and validation results
 tabs = st.tabs(["Market overview", "Forecast laboratory", "Scenario laboratory", "Metro explorer", "Drivers and data", "About project"])
 
 with tabs[0]:
+    st.caption("Current conditions and historical comparison for the selected markets.")
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Typical home value", f"${latest['home_value']:,.0f}", f"{latest['home_value']/previous_year['home_value']-1:+.1%} YoY")
     c2.metric("Payment burden", f"{latest['affordability_burden']:.1f}%", f"{latest['affordability_burden']-previous_year['affordability_burden']:+.1f} pp YoY")
@@ -219,9 +220,9 @@ with tabs[0]:
     st.plotly_chart(driver_fig, width="stretch")
 
 with tabs[1]:
-    st.subheader("Forecast and validation")
+    st.subheader("Forecast performance")
     available_models = sorted(forecasts[(forecasts["geography"] == geography) & (forecasts["horizon"] == horizon)]["model"].unique())
-    st.caption(f"{selected_model} · {geography} · {horizon}-month forecast horizon")
+    st.caption(f"{selected_model} · {geography} · {horizon} months")
 
     f = forecasts[(forecasts["geography"] == geography) & (forecasts["horizon"] == horizon) & (forecasts["model"] == selected_model)].copy()
     if f.empty:
@@ -248,26 +249,24 @@ with tabs[1]:
         )
         st.plotly_chart(forecast_fig, width="stretch")
 
-        left, right = st.columns([1.5, 1])
-        with left:
-            p = predictions[(predictions["geography"] == geography) & (predictions["horizon"] == horizon) & (predictions["model"] == selected_model)].sort_values("target_date")
-            back = pd.concat([
-                p[["target_date", "actual"]].rename(columns={"target_date": "date", "actual": "Burden"}).assign(Series="Actual"),
-                p[["target_date", "prediction"]].rename(columns={"target_date": "date", "prediction": "Burden"}).assign(Series=selected_model),
-            ])
-            back_fig = px.line(back, x="date", y="Burden", color="Series", markers=True,
-                               title=f"Rolling backtest: {selected_model}", labels={"Burden": "Payment burden (%)", "date": ""})
-            back_fig.update_layout(height=430, hovermode="x unified")
-            st.plotly_chart(back_fig, width="stretch")
-        with right:
-            score = metrics[(metrics["geography"] == geography) & (metrics["horizon"] == horizon) & (metrics["model"] == selected_model)]
-            if not score.empty:
-                score = score.iloc[0]
-                st.markdown("#### Validation summary")
-                st.metric("RMSE", f"{score['RMSE']:.2f} pp")
-                st.metric("MAE", f"{score['MAE']:.2f} pp")
-                st.metric("MAPE", f"{score['MAPE']:.1f}%")
-                st.metric("Directional accuracy", f"{score['directional_accuracy']:.0%}")
+        score = metrics[(metrics["geography"] == geography) & (metrics["horizon"] == horizon) & (metrics["model"] == selected_model)]
+        if not score.empty:
+            score = score.iloc[0]
+            v1, v2, v3, v4 = st.columns(4)
+            v1.metric("RMSE", f"{score['RMSE']:.2f} pp")
+            v2.metric("MAE", f"{score['MAE']:.2f} pp")
+            v3.metric("MAPE", f"{score['MAPE']:.1f}%")
+            v4.metric("Direction", f"{score['directional_accuracy']:.0%}")
+
+        p = predictions[(predictions["geography"] == geography) & (predictions["horizon"] == horizon) & (predictions["model"] == selected_model)].sort_values("target_date")
+        back = pd.concat([
+            p[["target_date", "actual"]].rename(columns={"target_date": "date", "actual": "Burden"}).assign(Series="Actual"),
+            p[["target_date", "prediction"]].rename(columns={"target_date": "date", "prediction": "Burden"}).assign(Series=selected_model),
+        ])
+        back_fig = px.line(back, x="date", y="Burden", color="Series", markers=True,
+                           title=f"Rolling backtest: {selected_model}", labels={"Burden": "Payment burden (%)", "date": ""})
+        back_fig.update_layout(height=430, hovermode="x unified")
+        st.plotly_chart(back_fig, width="stretch")
 
     with st.expander("Compare the four models"):
         leaderboard = metrics[
@@ -281,8 +280,8 @@ with tabs[1]:
                      hide_index=True, width="stretch")
 
 with tabs[2]:
-    st.subheader("Mortgage and affordability scenario laboratory")
-    st.caption("Use the always-visible sidebar controls to change the down payment, mortgage rate, home price, and income assumptions.")
+    st.subheader("Scenario analysis")
+    st.caption("Change rate, price, income, or down payment in the sidebar.")
 
     s1, s2, s3 = st.columns(3)
     s1.metric("Scenario monthly payment", f"${scenario_payment:,.0f}")
@@ -307,10 +306,11 @@ with tabs[2]:
                             title="Rate and price sensitivity matrix")
     sensitivity.update_layout(height=520)
     st.plotly_chart(sensitivity, width="stretch")
-    st.info("This market-level calculator excludes taxes, insurance, maintenance, mortgage insurance, closing costs, and household debt. It is not a mortgage approval or personal financial recommendation.")
+    st.caption("Excludes taxes, insurance, maintenance, closing costs, and household debt; not a mortgage-approval estimate.")
 
 with tabs[3]:
-    st.subheader("Metro affordability explorer")
+    st.subheader("Metro comparison")
+    st.caption("Compare current payment burdens, home values, and estimated incomes.")
     latest_all = panel.dropna(subset=["affordability_burden"]).sort_values("date").groupby("geography").tail(1).copy()
     rank_fig = px.bar(latest_all.sort_values("affordability_burden"), x="affordability_burden", y="geography", orientation="h",
                       color="affordability_burden", color_continuous_scale="RdYlGn_r", text_auto=".1f",
@@ -330,11 +330,13 @@ with tabs[3]:
     # for every metro adds no useful cross-market information.
     table_cols = ["geography", "home_value", "local_income", "affordability_burden", "rent_growth_12m", "inventory_growth_12m"]
     metro_table = latest_all[table_cols].sort_values("affordability_burden")
-    st.dataframe(metro_table.style.format({"home_value": "${:,.0f}", "local_income": "${:,.0f}", "affordability_burden": "{:.1f}%", "rent_growth_12m": "{:+.1f}%", "inventory_growth_12m": "{:+.1f}%"}, na_rep="N/A"),
-                 hide_index=True, width="stretch")
+    with st.expander("View metro values"):
+        st.dataframe(metro_table.style.format({"home_value": "${:,.0f}", "local_income": "${:,.0f}", "affordability_burden": "{:.1f}%", "rent_growth_12m": "{:+.1f}%", "inventory_growth_12m": "{:+.1f}%"}, na_rep="N/A"),
+                     hide_index=True, width="stretch")
 
 with tabs[4]:
-    st.subheader("Drivers, correlations, and data coverage")
+    st.subheader("Drivers and data")
+    st.caption("Historical correlations for the selected location; correlation does not imply causation.")
     driver_labels = {
         "affordability_burden": "Payment burden", "home_value_growth_12m": "Home-value growth",
         "rent_growth_12m": "Rent growth", "inventory_growth_12m": "Inventory growth",
@@ -360,83 +362,36 @@ with tabs[4]:
         f"{observations_per_market:,} monthly observations per market."
     )
 
-    with st.expander("Model and validation details", expanded=True):
-        st.markdown("""
-        **Persistence:** carries the latest burden forward as the no-change benchmark.  
-        **Theta:** combines a long-run trend with short-run dynamics and 12-month seasonality.  
-        **ARIMA:** uses first differencing, short-run autoregression, forecast errors, and annual seasonality.  
-        **Forecast ensemble:** averages four prespecified statistical component forecasts to reduce dependence on one specification.  
-
-        I use rolling chronological forecast origins at 3, 6, and 12 months. At each origin, supervised models train only on outcomes already observed by that date. I compare RMSE, MAE, MAPE, bias, and directional accuracy.
-        """)
     with st.expander("Data sources and limitations"):
         st.markdown("""
-        - Zillow Research: typical home values, observed rents, and for-sale inventory.
-        - FRED: mortgage rates, Treasury yields, consumer sentiment, unemployment, payrolls, construction, inflation, disposable income, credit spreads, and household income.
-        - U.S. Census ACS: 2024 metropolitan median household-income anchors.
+        **Zillow:** home values, rents, and inventory · **FRED:** rates and economic indicators · **ACS:** 2024 metro income anchors.
 
-        Metro income histories use a fixed 2024 ACS relative-income anchor extended with national income growth. Economic series use the latest data vintage. Correlation does not establish causality.
+        Metro income histories extend the ACS anchor using national income growth. Economic series use the latest available vintage.
         """)
 
 with tabs[5]:
     st.subheader("About this project")
     st.markdown("""
-    This project examines how housing costs, household income, mortgage rates, and broader economic conditions combine to shape U.S. housing affordability. I define affordability as the estimated monthly principal-and-interest payment on a typical home, using a 20% down payment and a 30-year mortgage, divided by estimated monthly household income. The main outcome is therefore a **payment burden percentage**: the share of income required for the modeled mortgage payment.
-
-    The dashboard has two complementary purposes. First, it forecasts the market-level payment burden 3, 6, and 12 months ahead. Second, it lets me change mortgage, price, income, and down-payment assumptions to understand how affordability could respond under alternative scenarios. The forecasts are model estimates; the scenario calculator is a transparent “what-if” exercise rather than a statistical forecast.
+    I forecast the **mortgage-payment burden**—principal and interest on a typical home as a percentage of monthly household income—at 3, 6, and 12 months. The scenario controls provide a separate what-if calculation for rates, prices, income, and down payments.
     """)
 
-    st.markdown("#### How I completed the analysis")
-    process1, process2, process3, process4 = st.columns(4)
-    process1.markdown("**1. Build the panel**\n\nI aligned monthly housing, interest-rate, labor-market, inflation, income, sentiment, credit, and construction series by date and geography.")
-    process2.markdown("**2. Engineer variables**\n\nI calculated the mortgage payment burden, year-over-year growth rates, rate spreads, lags, and location-specific income estimates.")
-    process3.markdown("**3. Fit and validate**\n\nI estimated baseline, statistical, regression, machine-learning, and ensemble models using rolling chronological forecast origins.")
-    process4.markdown("**4. Compare and explain**\n\nI ranked models with out-of-sample errors, examined drivers and correlations, and translated results into interactive forecasts and scenarios.")
+    overview1, overview2 = st.columns(2)
+    overview1.markdown("""
+    **Method**
 
-    model_col, validation_col = st.columns(2)
-    with model_col:
-        st.markdown("#### Models considered")
-        st.markdown("""
-        The dashboard compares four models selected for their strong rolling out-of-sample performance and complementary behavior:
+    I combine Zillow, FRED, and ACS data, engineer monthly housing and economic indicators, and evaluate forecasts with expanding-window chronological backtests.
+    """)
+    overview2.markdown("""
+    **Validation**
 
-        - **Persistence:** the demanding no-change benchmark and the strongest average RMSE performer.
-        - **Theta:** nearly matches persistence while providing useful directional information.
-        - **ARIMA:** the strongest six-month model for the United States and a consistent top performer overall.
-        - **Forecast ensemble:** combines four statistical component forecasts to reduce specification risk.
-        """)
-    with validation_col:
-        st.markdown("#### How model performance is judged")
-        st.markdown("""
-        I use rolling, chronological backtests rather than random train/test splits. Each forecast origin uses only information that would have been available at that time, which limits look-ahead bias.
-
-        - **RMSE:** emphasizes larger misses; lower is better.
-        - **MAE:** the average absolute miss in percentage points; lower is better.
-        - **MAPE:** average error relative to the actual burden; lower is better, but it can be unstable near zero.
-        - **Bias:** shows whether forecasts tend to be systematically too high or too low; values near zero are preferred.
-        - **Directional accuracy:** the share of occasions when the model correctly predicts whether burden rises or falls; higher is better.
-        """)
-
-    st.markdown("#### Training and validation window")
-    st.markdown("""
-    The monthly modeling sample runs from **January 2010 through September 2026**. I use expanding-window, rolling chronological validation rather than one random train/test split. The first forecast origin is October 2020, so the initial time-series training window is January 2010–October 2020. The training window then expands at three-month intervals. At every origin, the model uses only information available by that date.
-
-    | Forecast horizon | Forecast origins | Out-of-sample test targets | Forecast origins tested |
-    |---|---|---|---:|
-    | 3 months | Oct 2020–Apr 2026 | Jan 2021–Jul 2026 | 23 |
-    | 6 months | Oct 2020–Jan 2026 | Apr 2021–Jul 2026 | 22 |
-    | 12 months | Oct 2020–Jul 2025 | Oct 2021–Jul 2026 | 20 |
-
-    After validation, I refit each final model using all observations available through **September 2026**. Those fitted models produce the December 2026, March 2027, and September 2027 forecasts shown for the 3-, 6-, and 12-month horizons.
+    Data span **January 2010–September 2026**. Lower RMSE, MAE, and MAPE are better; bias should be near zero; higher directional accuracy is better.
     """)
 
-    st.markdown("#### Model equations and specifications")
-    st.markdown(r"""
-    Every model forecasts the payment burden $B_t=100(M_t/(Y_t/12))$, where $Y_t$ is annual household income and
-    $M_t=L_t\frac{r_t(1+r_t)^{360}}{(1+r_t)^{360}-1}$ is the monthly principal-and-interest payment on
-    $L_t=0.80P_t$. Here, $P_t$ is the typical home value and $r_t$ is the annual mortgage rate divided by 12.
-    """)
+    st.markdown("#### Models")
+    st.markdown("**Persistence** · no-change benchmark &nbsp;&nbsp; **Theta** · trend and seasonality &nbsp;&nbsp; **ARIMA** · differencing and serial dynamics &nbsp;&nbsp; **Forecast ensemble** · equal-weight statistical combination")
+
     equation_model = click_choice(
-        "Choose a model equation",
+        "Model equation",
         FOCUS_MODELS,
         "equation-model",
         "ARIMA",
@@ -453,42 +408,11 @@ with tabs[5]:
     }
     st.info(equation_text[equation_model])
 
-    st.markdown("#### Variables used or considered")
-    variables = pd.DataFrame([
-        ("Target", "Payment burden", "Estimated principal-and-interest payment as a percentage of monthly household income."),
-        ("Housing", "Typical home value; home-value growth", "Captures the purchase price and its recent momentum."),
-        ("Housing", "Rent index; rent growth", "Provides a view of rental-market pressure and the alternative cost of housing."),
-        ("Housing supply", "For-sale inventory; inventory growth", "Measures the availability and recent change in homes listed for sale."),
-        ("Housing supply", "Building permits; permit growth; months of new-home supply", "Represents construction activity and the balance between new-home supply and demand."),
-        ("Interest rates", "30-year mortgage rate; 10-year Treasury yield", "Measures borrowing costs and the longer-term risk-free rate that helps anchor mortgages."),
-        ("Credit", "BAA corporate credit spread", "Provides a broad measure of credit-market risk and financing conditions."),
-        ("Households", "Local income; household-income growth; real-income growth", "Measures purchasing power and whether income is keeping pace with prices."),
-        ("Labor market", "Unemployment rate; payroll growth", "Captures labor-market strength and household income security."),
-        ("Macro conditions", "Inflation; consumer sentiment", "Represents purchasing-power pressure and households' outlook on economic conditions."),
-        ("Model history", "Lagged burden and lagged predictors", "Lets the models use information available before the forecast origin without using future data."),
-    ], columns=["Group", "Variable", "Role in the analysis"])
-    st.dataframe(variables, hide_index=True, width="stretch")
+    st.markdown("""
+    **Variables considered:** home values, rents, inventory, permits, housing supply, mortgage and Treasury rates, credit spreads, income, employment, inflation, sentiment, and lagged values.
 
-    st.markdown("#### How to interpret the dashboard")
-    interpret1, interpret2 = st.columns(2)
-    with interpret1:
-        st.markdown("""
-        **Forecast results**
+    **Interpretation:** a 27% burden means principal and interest equal 27% of estimated monthly income. Forecasts are model estimates; scenarios are user-defined assumptions. Correlation does not imply causation.
+    """)
 
-        - A forecast burden of **27%** means the modeled principal-and-interest payment would equal about 27% of estimated monthly household income.
-        - Compare the forecast with the current burden and read changes in **percentage points**, not percent. A move from 25% to 27% is a 2-percentage-point increase.
-        - The lowest backtest RMSE identifies the most accurate model for the selected location and horizon among the models tested; it does not guarantee the smallest future error.
-        - Agreement across several models increases confidence in the direction, while a wide spread signals model uncertainty.
-        """)
-    with interpret2:
-        st.markdown("""
-        **Scenarios and relationships**
-
-        - Scenario controls change assumptions directly. They answer “what would the burden be if these inputs changed?” and do not estimate the probability of that scenario.
-        - The waterfall separates the effects of home price, mortgage rate, and income changes. Positive bars worsen the burden; negative bars improve it.
-        - Correlations range from −1 to +1. Values near either endpoint indicate a strong historical relationship, but **correlation does not prove causation**.
-        - Metro comparisons describe market-level conditions and are not mortgage-approval estimates for an individual household.
-        """)
-
-    st.info("Scope note: the payment calculation excludes property taxes, homeowners insurance, maintenance, mortgage insurance, closing costs, and other household debts. Results should be interpreted as comparative market evidence, not personal financial advice.")
+    st.caption("The calculation excludes taxes, insurance, maintenance, mortgage insurance, closing costs, and household debt. It supports market comparison—not mortgage approval or personal financial advice.")
 
