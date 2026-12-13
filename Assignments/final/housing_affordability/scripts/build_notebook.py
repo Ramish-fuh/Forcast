@@ -6,7 +6,7 @@ import nbformat as nbf
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "Sub" / "Housing_Affordability_Final.ipynb"
+OUT = ROOT / "Submission" / "Housing_Affordability_Final.ipynb"
 
 
 def md(text: str):

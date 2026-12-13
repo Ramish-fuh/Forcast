@@ -1,0 +1,70 @@
+FORECASTING U.S. HOUSING AFFORDABILITY
+10-minute read-aloud script
+
+Before recording: Open the deck and https://housing-affordability-lab.streamlit.app/ in separate windows. Let the dashboard load. Set the analysis location to United States, model to ARIMA, and horizon to six months. Leave scenario controls at their defaults: 20 percent down, a 6.9 percent rate, and zero changes to home price and income. Bracketed directions are silent cues. Aim for about 125 words per minute, with short pauses to show the charts.
+
+SLIDE 1 — 0:00 to 0:10
+
+Hi, I’ll show how I forecast U.S. housing affordability and what changing mortgage costs can mean for a buyer’s budget.
+
+SLIDE 2 — 0:10 to 0:55
+
+Imagine you’re shopping for a three-hundred-and-fifty-thousand-dollar home. You have twenty percent saved for a down payment. At a three percent mortgage rate, principal and interest would cost about eleven hundred and eighty dollars a month. At seven percent, that same home would cost about eighteen hundred and sixty-three dollars a month. That is six hundred and eighty-three extra dollars every month, before taxes and insurance. Could your paycheck absorb that? That’s the question that motivated my project. I wanted to see how much of a household’s income the payment would take, how that share changed, and how far ahead I could forecast it.
+
+SLIDE 3 — 0:55 to 2:00
+
+To compare what those payments mean for different households, I divide the monthly principal and interest on a typical home by estimated monthly household income. I assume a twenty percent down payment and a thirty-year fixed-rate loan. A burden of twenty-seven percent means the payment takes twenty-seven dollars out of every hundred dollars of estimated monthly income. The measure excludes taxes, insurance, maintenance, and other costs of ownership.
+
+I aligned monthly observations from January twenty-ten through September twenty-twenty-six for the United States and ten metropolitan areas. I used Zillow for home values and other housing indicators, FRED for mortgage rates and economic data, and Census data to anchor metro incomes. I extend those local income estimates using national income growth, so the metro histories can miss differences in how quickly local pay actually grew. Keeping the loan assumptions consistent lets me compare markets and time periods on the same basis.
+
+SLIDE 4 — 2:00 to 3:00
+
+[Point to the earlier part of the line, then to the rise after 2021.]
+
+This chart shows why I focused on the payment burden. Through much of the twenty-tens, the national measure was around fifteen to eighteen percent. By September twenty-twenty-six, it was about twenty-six point four percent. The rise after twenty-twenty-one reflects elevated home values alongside higher mortgage rates. Income did not rise enough to offset the increase in financing costs in this measure.
+
+That shift also matters for forecasting. A model can look sensible when affordability stays in a narrow range, then make large errors when conditions move into a new range. I therefore wanted to see how the models would have performed as the shift unfolded. That historical change gives the backtest a much harder and more relevant problem than predicting a few quiet years.
+
+SLIDE 5 — 3:00 to 3:50
+
+The national number also hides large differences across metros. Under the same financing assumptions, the latest estimate is about fifty-seven point nine percent in Los Angeles and twenty-one point nine percent in Houston. That is a gap of about thirty-six percentage points. The project uses a common national mortgage rate, so the difference comes from the relationship between local home values and estimated local incomes. A high-income metro can still have a high burden when home values are especially high relative to income. This is why the dashboard lets me select a market and compare it with a benchmark.
+
+SLIDE 6 — 3:50 to 5:05
+
+Could I have predicted the shift a buyer was about to face? To find out, I used a rolling backtest. This chart puts earlier six-month forecasts next to what actually happened. The first model fit used data from January twenty-ten through October twenty-twenty. At that point, I forecast three, six, and twelve months ahead. I moved the starting point forward by three months, added observations to the training sample, and repeated the process. I scored each forecast against the observed burden at its target date. Across horizons, those test dates run from January twenty-twenty-one through July twenty-twenty-six.
+
+I kept the time order intact because a forecast should only use observations dated at or before its origin. The economic series use their latest available revisions, so the backtest does not recreate every historical data release. I use root mean squared error, or R M S E, as the main comparison because it gives larger misses more weight. I report it in burden percentage points.
+
+SLIDE 7 — 5:05 to 6:15
+
+The winner changes with the horizon. At three months, persistence had the lowest U.S. backtest error, at one point six nine percentage points. At six months, ARIMA led at two point four six. At twelve months, persistence led again, at four point zero one. Persistence simply carries the latest observed burden forward. Its results show how hard that basic forecast can be to beat, especially when higher complexity does not translate into better predictions on unseen data.
+
+The error also grows across these three winning forecasts. As the horizon gets longer, there is more time for mortgage rates, home prices, and income to move away from their starting values. I use these scores to choose which model to inspect for a given horizon, and I treat the next forecast as an estimate. A low backtest error describes past performance, and actual outcomes can still differ.
+
+SLIDE 8 — 6:15 to 7:10
+
+I kept four models in the dashboard. Persistence is my no-change benchmark. ARIMA models patterns in how the burden changes over time and includes annual seasonality. Theta combines a longer-run trend with a shorter-run forecast, which gives me another view of direction. The ensemble averages four statistical forecasts so the result depends less on any one specification.
+
+I also tested regression and machine-learning models with more predictors. These included indicators for credit, housing supply, employment, and sentiment. In this sample they did not consistently beat the strongest simpler approaches on forecast error. In particular, the tree models struggled when the burden moved into a range different from the values they had already seen. That helped me decide which models to feature.
+
+SLIDE 9 — 7:10 to 8:00
+
+Now put yourself back in the buyer’s shoes. The forecast gives me an estimate of where the market burden might go. A scenario lets me ask what happens if one assumption changes. On this chart, each column changes the home price and each row changes the mortgage rate. Follow the middle column to see how much the rate alone can change the share of income going to the payment. In the demo, I’ll hold the mortgage payment fixed and change the income assumption.
+
+I used Codex to help develop and test the dashboard. The numerical forecasts come from the statistical models I evaluated. I’ll now use the United States view to show how the model forecast and the scenario respond to different controls.
+
+SLIDE 10 AND LIVE DEMO — 8:00 to 10:00
+
+[Switch to the preloaded dashboard and open Forecast laboratory. Keep United States, ARIMA, and six months selected.]
+
+I’m looking at the United States with ARIMA and a six-month horizon. The observed burden is about twenty-six point four percent. The forecast is about twenty-six point six percent for March twenty-twenty-seven. That is an increase of roughly two tenths of a percentage point. The chart connects the latest observation to the forecast for that target month. The backtest below shows how the model performed on earlier forecasts at this same horizon.
+
+[Move Forecast horizon from six to twelve months. Pause to show the new target date.]
+
+When I move to twelve months, the dashboard uses a later target date and displays the forecast and validation results for that horizon. The observed burden stays where it was because it comes from the most recent historical observation.
+
+[Open Scenario laboratory. Move Income change from zero to plus ten. Pause so the audience can see the updated figures.]
+
+Now I’ll increase household income by ten percent while holding the rate, home price, and down payment fixed. The monthly principal and interest stay at about nineteen hundred and twenty-nine dollars. But the scenario burden falls from roughly twenty-six and a half percent to twenty-four point one percent because that same payment takes up a smaller share of income.
+
+My main finding is that affordability deteriorated after twenty-twenty-one, and the model that forecast it best depended on how far ahead I looked. The dashboard lets me see that forecast alongside the practical effect of changing one assumption at a time. Thank you.

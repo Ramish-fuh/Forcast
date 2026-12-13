@@ -5,7 +5,7 @@ RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "figures"
-SUBMISSION = ROOT / "Sub"
+SUBMISSION = ROOT / "Submission"
 
 ZILLOW_URL = (
     "https://files.zillowstatic.com/research/public_csvs/zhvi/"

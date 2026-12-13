@@ -18,7 +18,7 @@ MPLCONFIGDIR=.mplcache .venv/bin/python scripts/build_notebook.py
 .venv/bin/streamlit run dashboard/app.py
 ```
 
-The presentation is generated with the bundled Codex presentation runtime. A validated copy is already included in `Sub/`.
+The final presentation is included in `Submission/`.
 
 The download script records the retrieval date and source URL for every external series. Processed datasets and frozen model results are included so the notebook, report, and dashboard can be reviewed without downloading data again.
 
@@ -40,10 +40,11 @@ The Streamlit application contains five connected workspaces: market overview, f
 
 ## Submission files
 
-- `Sub/Housing_Affordability_Final.ipynb`: executed notebook with retained outputs
-- `Sub/Housing_Affordability_Report.pdf`: ten-page supporting report
-- `Sub/Housing_Affordability_Presentation.pptx`: nine-slide presentation
-- `Sub/Housing_Affordability_Code_and_Data.zip`: reproducible source, frozen data, and results
+- `Submission/Housing_Affordability_Final.ipynb`: executed notebook with retained outputs
+- `Submission/Housing_Affordability_Report.pdf`: eleven-page report with recording and dashboard links
+- `Submission/Housing_Affordability_Presentation.pptx`: ten-slide presentation
+- `Submission/Housing_Affordability_Code_and_Data.zip`: reproducible source, frozen data, and results
+- `Submission/Project_Links.txt`: labeled YouTube and Streamlit links
 
 ## Folder guide
 
@@ -53,7 +54,8 @@ The Streamlit application contains five connected workspaces: market overview, f
 - `figures/`: report-ready visualizations
 - `scripts/`: download, modeling, notebook, report, and figure builders
 - `dashboard/app.py`: interactive Streamlit application
-- `Sub/`: files intended for submission
+- `Submission/`: files intended for submission
+- `archive/`: previous presentation drafts
 
 ## Important limitations
 

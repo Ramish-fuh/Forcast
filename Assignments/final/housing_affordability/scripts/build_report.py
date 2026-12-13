@@ -1,4 +1,4 @@
-"""Generate the final ten-page analytical report."""
+"""Generate the final analytical report with a dedicated cover."""
 
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "Sub" / "Housing_Affordability_Report.pdf"
+OUT = ROOT / "Submission" / "Housing_Affordability_Report.pdf"
 FIG = ROOT / "figures"
 RES = ROOT / "results"
 DATA = ROOT / "data" / "processed"
@@ -52,9 +52,9 @@ def main() -> None:
                               fontSize=7.2, leading=8.6, textColor=colors.white, wordWrap="CJK"))
     styles.add(ParagraphStyle(name="TableBody", parent=styles["BodyText"], fontName="Helvetica",
                               fontSize=7.2, leading=8.8, textColor=colors.HexColor("#222222"), wordWrap="CJK"))
-    styles.add(ParagraphStyle(name="Callout", parent=styles["BodyText"], fontName="Helvetica-Bold",
-                              fontSize=13, leading=18, textColor=NAVY, leftIndent=15, rightIndent=15,
-                              borderColor=BLUE, borderWidth=1, borderPadding=10, backColor=LIGHT, spaceAfter=12))
+    styles.add(ParagraphStyle(name="Callout", parent=styles["Bodyx"], fontName="Helvetica-Bold",
+                              fontSize=11, leading=15, textColor=NAVY,
+                              spaceBefore=9, spaceAfter=13))
 
     def p(text, style="Bodyx"):
         return Paragraph(text, styles[style])
@@ -81,10 +81,19 @@ def main() -> None:
         ]))
         return t
 
-    story = []
+    story = [
+        Spacer(1, 1.45 * inch),
+        p("Can I Afford to Buy?", "Title2"),
+        p("Forecasting U.S. Housing Affordability", "SubTitle"),
+        Spacer(1, 0.48 * inch),
+        p("Ramish Shu", "SubTitle"),
+        Spacer(1, 0.12 * inch),
+        p("CSCI E-116 Section 1 (16856)", "SubTitle"),
+        p("Dynamic Modeling and Forecasting in Big Data", "SubTitle"),
+        PageBreak(),
+    ]
     # 1
-    story += [Spacer(1, 0.65 * inch), p("CAN I AFFORD TO BUY?", "Title2"),
-              p("Forecasting U.S. housing affordability under mortgage-rate and home-price scenarios", "SubTitle"),
+    story += [
               Spacer(1, 0.35 * inch), p("Executive summary", "H1x"),
               p(f"I measure affordability as the monthly principal-and-interest payment on a typical home, assuming 20% down and a 30-year fixed mortgage, divided by monthly median household income. The national burden is {us['affordability_burden']:.1f}% in the latest observation, compared with roughly 15%–18% through much of the 2010s."),
               p("The shift after 2021 reflects two forces acting together: home values remained elevated while mortgage rates increased. Income growth did not offset the resulting payment increase. The burden is highest in Los Angeles and New York among the ten selected metropolitan areas."),
@@ -200,7 +209,10 @@ def main() -> None:
               p("Zillow Research. Housing market data. https://www.zillow.com/research/data/", "Small"),
               p("Hyndman, R. J., and Athanasopoulos, G. Forecasting: Principles and Practice, third edition. https://otexts.com/fpp3/", "Small"),
               Spacer(1, 0.30 * inch),
-              p("Housing affordability is a joint outcome of price, financing cost, and income. Forecasting it responsibly requires both model evidence and transparent scenarios.", "Callout")]
+              p("Housing affordability is a joint outcome of price, financing cost, and income. Forecasting it responsibly requires both model evidence and transparent scenarios.", "Callout"),
+              p("Project links", "H2x"),
+              p('Presentation recording: <a href="https://youtu.be/UU0W8stqbhg" color="#1764A0"><u>https://youtu.be/UU0W8stqbhg</u></a>'),
+              p('Live dashboard: <a href="https://housing-affordability-lab.streamlit.app/" color="#1764A0"><u>https://housing-affordability-lab.streamlit.app/</u></a>')]
 
     def footer(canvas, doc):
         canvas.saveState()
