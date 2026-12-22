@@ -1,6 +1,8 @@
 # macOS metadata
 .DS_Store
 **/.DS_Store
+**/.Rhistory
+/files/12/Data and Script 12.zip
 
 # Local dependency environments
 /node_modules
