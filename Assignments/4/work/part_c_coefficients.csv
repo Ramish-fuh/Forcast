@@ -1,0 +1,9 @@
+Model,Variable,Coefficient,HAC standard error,p-value,Significance
+Part C: one sales lag plus all assigned predictors,const,0.005143373245569393,0.007481289592129003,0.49263922777242297,
+Part C: one sales lag plus all assigned predictors,Vehicle sales_lag1,-0.3070336550796814,0.08312616253069875,0.0002918002060461772,***
+Part C: one sales lag plus all assigned predictors,Payroll employment_lag0,-1.4941645366934728,1.494725017484291,0.31881194826224435,
+Part C: one sales lag plus all assigned predictors,NASDAQ Composite_lag0,0.15205965335697177,0.056284470373675316,0.007548704971195197,***
+Part C: one sales lag plus all assigned predictors,House price index_lag0,-0.3359421700714915,0.438024992604475,0.4441010377265887,
+Part C: one sales lag plus all assigned predictors,Gasoline CPI_lag0,0.029837163539433022,0.08760535007566157,0.7338058677885178,
+Part C: one sales lag plus all assigned predictors,Federal funds rate_lag0,0.005929355137115427,0.005255112189935318,0.2606693117587093,
+Part C: one sales lag plus all assigned predictors,Unemployment rate_lag0,-0.05910888292507292,0.020457788185569585,0.004327287279340566,***

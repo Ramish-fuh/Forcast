@@ -1,0 +1,79 @@
+{
+  "sample": {
+    "macro_start": "1990-01-31",
+    "macro_end": "2023-06-30",
+    "monthly_rows": 402,
+    "indicators": 110,
+    "gdp_train_start": "1990Q1",
+    "gdp_train_end": "2023Q2",
+    "test_start": "2023Q3",
+    "test_end": "2024Q2"
+  },
+  "pca": {
+    "five_pc_cumulative_variance": 0.8906592678711519
+  },
+  "arima": {
+    "order": [
+      0,
+      1,
+      1
+    ],
+    "aic": 1808.196,
+    "rmse": 281.1605588573453
+  },
+  "dfm_required": {
+    "pcs": 5,
+    "var_lag": 4,
+    "rmse": 946.9719186377778,
+    "regression_r2": 0.9977222171442738,
+    "var_stable": true
+  },
+  "validation_selected": {
+    "pcs": 7,
+    "var_lag": 4,
+    "validation_rmse": 206.46433485624004,
+    "test_rmse": 783.7969814073302,
+    "var_stable": true
+  },
+  "winner_required": "ARIMA",
+  "forecast_table": [
+    {
+      "quarter": "2023Q3",
+      "Actual": 22828.796,
+      "ARIMA": 22661.8236558558,
+      "DFM (5 PCs, VAR(4))": 22043.602933472077
+    },
+    {
+      "quarter": "2023Q4",
+      "Actual": 23033.25,
+      "ARIMA": 22756.0924157543,
+      "DFM (5 PCs, VAR(4))": 22093.25714969648
+    },
+    {
+      "quarter": "2024Q1",
+      "Actual": 23115.975,
+      "ARIMA": 22850.3611756529,
+      "DFM (5 PCs, VAR(4))": 22151.29781336626
+    },
+    {
+      "quarter": "2024Q2",
+      "Actual": 23320.074,
+      "ARIMA": 22944.6299355514,
+      "DFM (5 PCs, VAR(4))": 22244.757082065007
+    }
+  ],
+  "comparison": [
+    {
+      "Model": "ARIMA",
+      "Test RMSE": 281.1605588573453
+    },
+    {
+      "Model": "Validation DFM: 7 PCs and VAR(4)",
+      "Test RMSE": 783.7969814073302
+    },
+    {
+      "Model": "DFM: 5 PCs and VAR(4)",
+      "Test RMSE": 946.9719186377778
+    }
+  ]
+}

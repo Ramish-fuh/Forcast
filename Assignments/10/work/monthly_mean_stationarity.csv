@@ -1,0 +1,3 @@
+"series","test","statistic","critical_5pct","reject_5pct"
+"ec_monthly_mean","ADF",-4.23823936026836,-2.88,TRUE
+"ec_monthly_mean","DF-GLS",-1.95952743026675,-1.94,TRUE

@@ -1,0 +1,13 @@
+Period,Model,Forecast error (vehicles in period),Absolute error (vehicles in period)
+2024Q3,Part A structural OLS (all assigned predictors),31014.520154936774,31014.520154936774
+2024Q4,Part A structural OLS (all assigned predictors),-180015.95786092305,180015.95786092305
+2025Q1,Part A structural OLS (all assigned predictors),-182771.2696237951,182771.2696237951
+2025Q2,Part A structural OLS (all assigned predictors),-101239.27387125598,101239.27387125598
+2024Q3,Part B reduced-form ARMA,20952.04423158492,20952.04423158492
+2024Q4,Part B reduced-form ARMA,-191538.65450772224,191538.65450772224
+2025Q1,Part B reduced-form ARMA,-191840.93452531224,191840.93452531224
+2025Q2,Part B reduced-form ARMA,-106199.13938573067,106199.13938573067
+2024Q3,Part C dynamic regression (all assigned predictors),16395.520183203338,16395.520183203338
+2024Q4,Part C dynamic regression (all assigned predictors),-197836.9273827445,197836.9273827445
+2025Q1,Part C dynamic regression (all assigned predictors),-201343.341241083,201343.341241083
+2025Q2,Part C dynamic regression (all assigned predictors),-115265.07558418687,115265.07558418687

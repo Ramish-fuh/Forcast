@@ -1,0 +1,2 @@
+Model,"RMSE (million vehicles, SAAR)","MAE (million vehicles, SAAR)",Mean absolute period error (vehicles),Bias (vehicles per period)
+Monthly structural OLS,1.1363710746536626,0.9264604184922551,77205.03487435459,-77205.03487435459

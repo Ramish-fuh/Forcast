@@ -1,0 +1,8 @@
+{
+  "part_a_best_full": "Model 4: TRCAPE + ECY",
+  "part_a_best_rolling": "Model 4: TRCAPE + ECY",
+  "part_a_best_rolling_rmse": 0.03761570856452501,
+  "part_b_aic_best": "GARCH-M(1,1) + ARMA(1,1)",
+  "part_b_bic_best": "GARCH(1,1), no mean",
+  "part_b_student_t_aic": 5.16280274957108
+}

@@ -1,0 +1,12 @@
+{
+  "sample_start": "1971-04-30",
+  "sample_end": "2026-10-31",
+  "n": 667,
+  "m30_stationary": false,
+  "t10_stationary": false,
+  "ec_stationary": true,
+  "ecm_m30_loading": -0.074530804138128,
+  "ecm_m30_p": 0.0001974231248714,
+  "ecm_t10_loading": 0.017797096671308,
+  "ecm_t10_p": 0.499697652251719
+}

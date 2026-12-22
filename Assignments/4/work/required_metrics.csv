@@ -1,0 +1,4 @@
+Model,"RMSE (million vehicles, SAAR)","MAE (million vehicles, SAAR)",Mean absolute period error (vehicles),Bias (vehicles per period)
+Part A structural OLS (all assigned predictors),0.5550580982884576,0.4950410215109109,123760.25537772772,-108252.99530025934
+Part B reduced-form ARMA,0.5838056035836788,0.5105307726503501,127632.69316258751,-117156.67104679506
+Part C dynamic regression (all assigned predictors),0.6106830327751858,0.5308408643912177,132710.21609780443,-124512.45600620276

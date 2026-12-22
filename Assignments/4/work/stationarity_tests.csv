@@ -1,0 +1,8 @@
+Variable,Transformation,Level ADF p,Level KPSS p,Transformed ADF p,Transformed KPSS p,Use transformed?
+Vehicle sales,log difference,0.07630031483615271,0.04983070546390146,4.9734735834376036e-30,0.1,Yes
+Payroll employment,log difference,0.7228043620104234,0.01,5.90902553339797e-27,0.1,Yes
+Federal funds rate,first difference,0.41399562252772404,0.01,3.2520559123482824e-05,0.1,Yes
+Unemployment rate,first difference,0.020289154287493685,0.08573290045865718,3.0139014930306646e-28,0.1,Yes
+NASDAQ Composite,log difference,1.0,0.01,2.2000710381991797e-19,0.1,Yes
+House price index,log difference,0.9975302480813687,0.01,0.03258628176862789,0.1,Yes
+Gasoline CPI,log difference,0.6870247799457344,0.01,2.3786146885422274e-17,0.1,Yes

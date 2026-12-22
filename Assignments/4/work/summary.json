@@ -1,0 +1,90 @@
+{
+  "assignment_predictors": [
+    "Payroll employment",
+    "NASDAQ Composite",
+    "House price index",
+    "Gasoline CPI",
+    "Federal funds rate",
+    "Unemployment rate"
+  ],
+  "significant_part_a_predictors": [
+    "NASDAQ Composite",
+    "Unemployment rate"
+  ],
+  "part_b_order": [
+    1,
+    0,
+    0
+  ],
+  "best_required_model": "Part A structural OLS (all assigned predictors)",
+  "best_required_rmse": 0.5550580982884576,
+  "best_required_mae_vehicles": 123760.25537772772,
+  "required_metrics": [
+    {
+      "Model": "Part A structural OLS (all assigned predictors)",
+      "RMSE (million vehicles, SAAR)": 0.5550580982884576,
+      "MAE (million vehicles, SAAR)": 0.4950410215109109,
+      "Mean absolute period error (vehicles)": 123760.25537772772,
+      "Bias (vehicles per period)": -108252.99530025934
+    },
+    {
+      "Model": "Part B reduced-form ARMA",
+      "RMSE (million vehicles, SAAR)": 0.5838056035836788,
+      "MAE (million vehicles, SAAR)": 0.5105307726503501,
+      "Mean absolute period error (vehicles)": 127632.69316258751,
+      "Bias (vehicles per period)": -117156.67104679506
+    },
+    {
+      "Model": "Part C dynamic regression (all assigned predictors)",
+      "RMSE (million vehicles, SAAR)": 0.6106830327751858,
+      "MAE (million vehicles, SAAR)": 0.5308408643912177,
+      "Mean absolute period error (vehicles)": 132710.21609780443,
+      "Bias (vehicles per period)": -124512.45600620276
+    }
+  ],
+  "selected_predictors_further_inspection": [
+    "NASDAQ Composite",
+    "Unemployment rate"
+  ],
+  "exploratory_ardl_p": 1,
+  "exploratory_ardl_q": 0,
+  "exploration_metrics": [
+    {
+      "Model": "Selected structural model",
+      "RMSE (million vehicles, SAAR)": 0.5373287555902229,
+      "MAE (million vehicles, SAAR)": 0.4804172728930993,
+      "Mean absolute period error (vehicles)": 120104.31822327484,
+      "Bias (vehicles per period)": -102348.50484015068
+    },
+    {
+      "Model": "Tuned dynamic model",
+      "RMSE (million vehicles, SAAR)": 0.5682585126002634,
+      "MAE (million vehicles, SAAR)": 0.5014764817962538,
+      "Mean absolute period error (vehicles)": 125369.12044906346,
+      "Bias (vehicles per period)": -112103.59092699407
+    },
+    {
+      "Model": "Known-input diagnostic only",
+      "RMSE (million vehicles, SAAR)": 0.5896351840510647,
+      "MAE (million vehicles, SAAR)": 0.5228562586608358,
+      "Mean absolute period error (vehicles)": 130714.06466520896,
+      "Bias (vehicles per period)": -123426.92055624971
+    },
+    {
+      "Model": "Seasonal naive",
+      "RMSE (million vehicles, SAAR)": 0.7124674261559841,
+      "MAE (million vehicles, SAAR)": 0.5936666666666666,
+      "Mean absolute period error (vehicles)": 148416.66666666663,
+      "Bias (vehicles per period)": -148291.66666666648
+    }
+  ],
+  "monthly_metrics": [
+    {
+      "Model": "Monthly structural OLS",
+      "RMSE (million vehicles, SAAR)": 1.1363710746536626,
+      "MAE (million vehicles, SAAR)": 0.9264604184922551,
+      "Mean absolute period error (vehicles)": 77205.03487435459,
+      "Bias (vehicles per period)": -77205.03487435459
+    }
+  ]
+}

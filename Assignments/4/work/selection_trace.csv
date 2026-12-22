@@ -1,0 +1,6 @@
+Step,Predictors before decision,Largest p-value,Decision,AIC,Adjusted R-squared
+1,"Payroll employment, NASDAQ Composite, House price index, Gasoline CPI, Federal funds rate, Unemployment rate",0.7258120040704679,Remove Federal funds rate,-508.5110525174664,0.21358251728382416
+2,"Payroll employment, NASDAQ Composite, House price index, Gasoline CPI, Unemployment rate",0.605231802153303,Remove Gasoline CPI,-510.354816951012,0.2171738206437308
+3,"Payroll employment, NASDAQ Composite, House price index, Unemployment rate",0.4330757860585135,Remove Payroll employment,-511.97045651861094,0.21979975406100793
+4,"NASDAQ Composite, House price index, Unemployment rate",0.2669104978408047,Remove House price index,-513.3313403316208,0.2213621892639307
+5,"NASDAQ Composite, Unemployment rate",0.014180193101857605,Stop,-513.7080756752662,0.2189060417571237

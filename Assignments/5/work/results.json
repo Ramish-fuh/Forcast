@@ -1,0 +1,228 @@
+{
+  "required_metrics": [
+    {
+      "Model": "Model 5",
+      "Train RMSE": 300.93215806120725,
+      "Train MAE": 150.92575025003688,
+      "Test RMSE": 306.87668152625116,
+      "Test MAE": 232.72541167249264,
+      "Test bias": -98.66411474502698
+    },
+    {
+      "Model": "Model 1",
+      "Train RMSE": 338.70559057447105,
+      "Train MAE": 189.08775998972004,
+      "Test RMSE": 317.00380385866725,
+      "Test MAE": 238.08357075381738,
+      "Test bias": -65.13676088409652
+    },
+    {
+      "Model": "Model 2",
+      "Train RMSE": 326.8988696696612,
+      "Train MAE": 180.1939155765335,
+      "Test RMSE": 352.6147935619998,
+      "Test MAE": 255.85569963037798,
+      "Test bias": -136.800423861126
+    },
+    {
+      "Model": "Model 3",
+      "Train RMSE": 322.44975314769033,
+      "Train MAE": 172.32947303022635,
+      "Test RMSE": 366.81387952077057,
+      "Test MAE": 241.96899498907462,
+      "Test bias": 30.447416575154097
+    },
+    {
+      "Model": "Model 4",
+      "Train RMSE": 300.4350243663899,
+      "Train MAE": 146.65734827319707,
+      "Test RMSE": 418.6819409389875,
+      "Test MAE": 227.76709392811085,
+      "Test bias": -21.07612304608283
+    }
+  ],
+  "further_metrics": [
+    {
+      "Model": "Ridge distributed lag",
+      "Test RMSE": 394.4113362247234,
+      "Test MAE": 264.6499716707513,
+      "Test bias": -106.08919191910803
+    },
+    {
+      "Model": "Model 4 recursive",
+      "Test RMSE": 399.6265080351842,
+      "Test MAE": 238.94074863460392,
+      "Test bias": -75.50977601441201
+    },
+    {
+      "Model": "Adstock-log recursive",
+      "Test RMSE": 595.3050671736491,
+      "Test MAE": 505.4319732497237,
+      "Test bias": -351.6954325772887
+    },
+    {
+      "Model": "Seasonal naive",
+      "Test RMSE": 600.1696580310042,
+      "Test MAE": 244.3421052631579,
+      "Test bias": 141.44736842105263
+    }
+  ],
+  "channel_effects": [
+    {
+      "Channel": "Non-branded paid search",
+      "Coefficient": 0.02247998793840766,
+      "Sales per $1,000": 22.47998793840766,
+      "Standardized beta": 0.48911882173327664,
+      "HAC p-value": 0.0007573284556338979,
+      "95% CI low": 0.009474173821663271,
+      "95% CI high": 0.035485802055152046
+    },
+    {
+      "Channel": "TV advertising",
+      "Coefficient": 0.0023219889168556392,
+      "Sales per $1,000": 2.321988916855639,
+      "Standardized beta": 0.04412511368280148,
+      "HAC p-value": 0.4862508043380942,
+      "95% CI low": -0.004231252652737723,
+      "95% CI high": 0.008875230486449
+    },
+    {
+      "Channel": "Branded paid search",
+      "Coefficient": 0.023643597659926352,
+      "Sales per $1,000": 23.643597659926353,
+      "Standardized beta": 0.030959039659687708,
+      "HAC p-value": 0.6145036287227444,
+      "95% CI low": -0.0686222226268103,
+      "95% CI high": 0.115909417946663
+    }
+  ],
+  "scenario_results": [
+    {
+      "Channel": "Branded paid search",
+      "Additional planned spend": 3142.1580000000026,
+      "Predicted additional sales": 74.29191953591771,
+      "Predicted sales per additional $1,000": 23.643597659925966
+    },
+    {
+      "Channel": "Non-branded paid search",
+      "Additional planned spend": 98267.7920000001,
+      "Predicted additional sales": 2209.0587788939542,
+      "Predicted sales per additional $1,000": 22.479987938407653
+    },
+    {
+      "Channel": "TV advertising",
+      "Additional planned spend": 1056.2500000000002,
+      "Predicted additional sales": 2.452600793428701,
+      "Predicted sales per additional $1,000": 2.3219889168555743
+    }
+  ],
+  "best_required": {
+    "Model": "Model 5",
+    "Train RMSE": 300.93215806120725,
+    "Train MAE": 150.92575025003688,
+    "Test RMSE": 306.87668152625116,
+    "Test MAE": 232.72541167249264,
+    "Test bias": -98.66411474502698
+  },
+  "best_further": {
+    "Model": "Ridge distributed lag",
+    "Test RMSE": 394.4113362247234,
+    "Test MAE": 264.6499716707513,
+    "Test bias": -106.08919191910803
+  },
+  "arimax_order": [
+    3,
+    0,
+    3
+  ],
+  "arimax_candidates": [
+    {
+      "p": 3,
+      "q": 3,
+      "aic": 4726.357559640479
+    },
+    {
+      "p": 2,
+      "q": 3,
+      "aic": 4728.647581491478
+    },
+    {
+      "p": 1,
+      "q": 3,
+      "aic": 4738.580205989999
+    },
+    {
+      "p": 1,
+      "q": 2,
+      "aic": 4738.889769470176
+    },
+    {
+      "p": 2,
+      "q": 2,
+      "aic": 4740.7518580680035
+    },
+    {
+      "p": 3,
+      "q": 1,
+      "aic": 4741.670442244893
+    },
+    {
+      "p": 3,
+      "q": 2,
+      "aic": 4741.909430159285
+    },
+    {
+      "p": 0,
+      "q": 3,
+      "aic": 4751.576054523321
+    },
+    {
+      "p": 3,
+      "q": 0,
+      "aic": 4756.316785667868
+    },
+    {
+      "p": 0,
+      "q": 2,
+      "aic": 4764.9972687795735
+    },
+    {
+      "p": 1,
+      "q": 1,
+      "aic": 4765.269530179059
+    },
+    {
+      "p": 2,
+      "q": 0,
+      "aic": 4771.923604507008
+    },
+    {
+      "p": 0,
+      "q": 1,
+      "aic": 4783.292354641095
+    },
+    {
+      "p": 1,
+      "q": 0,
+      "aic": 4783.858773841277
+    },
+    {
+      "p": 0,
+      "q": 0,
+      "aic": 4834.608397294386
+    },
+    {
+      "p": 2,
+      "q": 1,
+      "aic": 4870.139254594549
+    }
+  ],
+  "ridge_alpha": 11.288378916846883,
+  "adstock_decays": {
+    "sb": 0.0,
+    "snb": 0.0,
+    "tv": 0.0
+  },
+  "train_rows": 334,
+  "test_rows": 19
+}

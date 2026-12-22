@@ -1,0 +1,7 @@
+Predictor,Selected order,AIC,Candidates tried
+Payroll employment,"ARMA(0,0)",-1178.8005660018755,16
+NASDAQ Composite,"ARMA(1,0)",-385.0701406933954,16
+House price index,"ARMA(3,2)",-1217.074258142799,16
+Gasoline CPI,"ARMA(2,2)",-425.6522193007271,16
+Federal funds rate,"ARMA(3,3)",469.3448392127016,16
+Unemployment rate,"ARMA(0,1)",464.2346198829439,16

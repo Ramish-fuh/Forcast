@@ -1,0 +1,245 @@
+{
+  "part_a": {
+    "test_start": "2023Q3",
+    "test_end": "2026Q3",
+    "quarters": 13,
+    "arima_order": [
+      0,
+      2,
+      2
+    ],
+    "three_pc_variance": 0.7949766273783245,
+    "dfm_r2": 0.997141923152613,
+    "var_stable": true,
+    "rmse": {
+      "StructTS trend": 392.95277807530215,
+      "ARIMA": 444.61209623526895,
+      "DFM: 3 PCs, VAR(6)": 914.5596847753048,
+      "StructTS level": 1273.2783993741987
+    },
+    "best_model": "StructTS trend"
+  },
+  "part_b": {
+    "balanced_start": "1948Q1",
+    "regression_start": "1948Q2",
+    "sample_end": "2019Q4",
+    "n": 287,
+    "break_dates": [
+      "1963Q1",
+      "1990Q2",
+      "2009Q1"
+    ],
+    "structural_test_p": 7.307838e-07,
+    "full_r2": 0.6741643304026956,
+    "full_coefficients": [
+      {
+        "term": "const",
+        "Coefficient": -0.04800884161468562,
+        "HAC SE": 0.0384902212224685,
+        "p-value": 0.21228762521734845
+      },
+      {
+        "term": "job_lag1",
+        "Coefficient": 0.45310372907300495,
+        "HAC SE": 0.05969520080881711,
+        "p-value": 3.191967661450041e-14
+      },
+      {
+        "term": "gdp_g",
+        "Coefficient": 0.3606035515121387,
+        "HAC SE": 0.03642769886508085,
+        "p-value": 4.197938320132226e-23
+      }
+    ]
+  },
+  "part_c": {
+    "models_1_8": [
+      {
+        "Model": "Model 1",
+        "Outcome": "gdp_g",
+        "Indicator": "stock_real",
+        "N": 142,
+        "R2": 0.20697713504771487,
+        "Adj R2": 0.1529073942555137,
+        "Incremental Adj R2": 0.15684957730817994,
+        "Joint HAC p": 0.007437547810513672,
+        "Significant leading lags": "None",
+        "Sum indicator coefficients": 0.12422909256559976
+      },
+      {
+        "Model": "Model 2",
+        "Outcome": "pce_g",
+        "Indicator": "stock_real",
+        "N": 142,
+        "R2": 0.24026041467305082,
+        "Adj R2": 0.18845998840075884,
+        "Incremental Adj R2": 0.12040182456476278,
+        "Joint HAC p": 0.0005023578870803791,
+        "Significant leading lags": "1",
+        "Sum indicator coefficients": 0.07457504312983004
+      },
+      {
+        "Model": "Model 3",
+        "Outcome": "job_g",
+        "Indicator": "stock_real",
+        "N": 142,
+        "R2": 0.13083806278899057,
+        "Adj R2": 0.07157702161551271,
+        "Incremental Adj R2": 0.07310616309781737,
+        "Joint HAC p": 0.03328429623437556,
+        "Significant leading lags": "1,3",
+        "Sum indicator coefficients": 0.08194780475704386
+      },
+      {
+        "Model": "Model 4",
+        "Outcome": "unrate",
+        "Indicator": "stock_real",
+        "N": 142,
+        "R2": 0.7706559406650735,
+        "Adj R2": 0.7550188457104194,
+        "Incremental Adj R2": 0.009563852967923392,
+        "Joint HAC p": 0.0571493092418161,
+        "Significant leading lags": "1,3",
+        "Sum indicator coefficients": -0.06932798235957426
+      },
+      {
+        "Model": "Model 5",
+        "Outcome": "gdp_g",
+        "Indicator": "births_g",
+        "N": 123,
+        "R2": 0.333134460109653,
+        "Adj R2": 0.2800212755166166,
+        "Incremental Adj R2": 0.28700928248046254,
+        "Joint HAC p": 0.028557154342882054,
+        "Significant leading lags": "None",
+        "Sum indicator coefficients": 0.1830744666359329
+      },
+      {
+        "Model": "Model 6",
+        "Outcome": "pce_g",
+        "Indicator": "births_g",
+        "N": 123,
+        "R2": 0.14388801373156002,
+        "Adj R2": 0.07570210332079941,
+        "Incremental Adj R2": 0.008415090579562357,
+        "Joint HAC p": 0.07687211631790128,
+        "Significant leading lags": "None",
+        "Sum indicator coefficients": 0.1107726718348716
+      },
+      {
+        "Model": "Model 7",
+        "Outcome": "job_g",
+        "Indicator": "births_g",
+        "N": 123,
+        "R2": 0.36484037080013765,
+        "Adj R2": 0.31425243573112216,
+        "Incremental Adj R2": 0.32571222159729174,
+        "Joint HAC p": 1.1727274570873431e-05,
+        "Significant leading lags": "1,3",
+        "Sum indicator coefficients": 0.21341405772087757
+      },
+      {
+        "Model": "Model 8",
+        "Outcome": "unrate",
+        "Indicator": "births_g",
+        "N": 123,
+        "R2": 0.8186309905130172,
+        "Adj R2": 0.804185671173346,
+        "Incremental Adj R2": 0.08137855017284645,
+        "Joint HAC p": 4.588084231148765e-06,
+        "Significant leading lags": "1,3,4",
+        "Sum indicator coefficients": -0.22712996292403106
+      }
+    ],
+    "additional_indicators": [
+      {
+        "Outcome": "gdp_g",
+        "Indicator": "Term spread",
+        "Joint HAC p": 0.5563535036556101,
+        "Incremental Adj R2": -0.00889420569501842,
+        "Forecast RMSE ratio": 1.034451260203632,
+        "Baseline RMSE": 0.4370856854708584,
+        "Indicator RMSE": 0.4521438381522978,
+        "Forecast quarters": 40,
+        "Significant lags": "None"
+      },
+      {
+        "Outcome": "gdp_g",
+        "Indicator": "Consumer sentiment",
+        "Joint HAC p": 0.0007029679068504972,
+        "Incremental Adj R2": 0.059187159614377705,
+        "Forecast RMSE ratio": 1.1188873609754613,
+        "Baseline RMSE": 0.4233901043450089,
+        "Indicator RMSE": 0.4737258365137122,
+        "Forecast quarters": 40,
+        "Significant lags": "1,3"
+      },
+      {
+        "Outcome": "gdp_g",
+        "Indicator": "Initial claims growth",
+        "Joint HAC p": 0.0008604919456178396,
+        "Incremental Adj R2": 0.10002920457845266,
+        "Forecast RMSE ratio": 1.1539707848396226,
+        "Baseline RMSE": 0.40664085742022904,
+        "Indicator RMSE": 0.46925166938507873,
+        "Forecast quarters": 40,
+        "Significant lags": "1"
+      },
+      {
+        "Outcome": "gdp_g",
+        "Indicator": "Building permit growth",
+        "Joint HAC p": 1.045563669167724e-06,
+        "Incremental Adj R2": 0.1526542618076766,
+        "Forecast RMSE ratio": 1.259909451570658,
+        "Baseline RMSE": 0.4207966762901954,
+        "Indicator RMSE": 0.5301657096475357,
+        "Forecast quarters": 40,
+        "Significant lags": "1,2,3"
+      },
+      {
+        "Outcome": "job_g",
+        "Indicator": "Initial claims growth",
+        "Joint HAC p": 0.2105879860601337,
+        "Incremental Adj R2": 0.002687848629498779,
+        "Forecast RMSE ratio": 0.946688007017469,
+        "Baseline RMSE": 0.18875559253848226,
+        "Indicator RMSE": 0.17869265571365722,
+        "Forecast quarters": 40,
+        "Significant lags": "1"
+      },
+      {
+        "Outcome": "job_g",
+        "Indicator": "Term spread",
+        "Joint HAC p": 0.03513663015505806,
+        "Incremental Adj R2": 0.0061022127126306724,
+        "Forecast RMSE ratio": 1.0172573429648974,
+        "Baseline RMSE": 0.2042056279087263,
+        "Indicator RMSE": 0.20772967446490942,
+        "Forecast quarters": 40,
+        "Significant lags": "None"
+      },
+      {
+        "Outcome": "job_g",
+        "Indicator": "Consumer sentiment",
+        "Joint HAC p": 0.0013534892062961742,
+        "Incremental Adj R2": 0.016931892258917447,
+        "Forecast RMSE ratio": 1.058158741238664,
+        "Baseline RMSE": 0.1855044522297219,
+        "Indicator RMSE": 0.1962931576655704,
+        "Forecast quarters": 40,
+        "Significant lags": "1,4"
+      },
+      {
+        "Outcome": "job_g",
+        "Indicator": "Building permit growth",
+        "Joint HAC p": 8.4295471726389e-09,
+        "Incremental Adj R2": 0.07337132512061273,
+        "Forecast RMSE ratio": 1.1410600077195354,
+        "Baseline RMSE": 0.18681615540674915,
+        "Indicator RMSE": 0.21316844373055913,
+        "Forecast quarters": 40,
+        "Significant lags": "1,2"
+      }
+    ]
+  }
+}
